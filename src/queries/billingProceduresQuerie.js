@@ -212,7 +212,7 @@ export const confirmProceduresQuerie = `
     ) VALUES (
         :codeTable,
         :pro_fat,
-        to_date(sysdate, 'DD/MM/YY'),
+        :comp,
         0,
         0,
         :new_value,

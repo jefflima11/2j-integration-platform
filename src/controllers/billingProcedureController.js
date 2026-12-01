@@ -79,8 +79,12 @@ export async function importFileController(req, res, next) {
 }
 
 export async function insertDataController(req, res) {
+    let { competencia } = req.body;
+
+    console.log(competencia);
+
     try {
-        const confirmProceduresResult = await confirmProcedures();
+        const confirmProceduresResult = await confirmProcedures(competencia);
 
         if (confirmProceduresResult.code === 200) {
             res.status(confirmProceduresResult.code).json({

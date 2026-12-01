@@ -113,8 +113,12 @@ export async function importProcedures(preValidValues) {
     };
 };
 
-export async function confirmProcedures() {
+export async function confirmProcedures(competencia) {
     const connection = await getConnection();
+
+    const data = new Date(competencia);
+    console.log(data)
+    // return;
 
     try {
         // recolhe informações da planilha em cache
@@ -148,7 +152,11 @@ export async function confirmProcedures() {
                 { outFormat: oracledb.OUT_FORMAT_OBJECT }
             );
         } else {
-            confirmProcedures = await connection.execute(consultConfirmMatQuerie, [], { outFormat: oracledb.OUT_FORMAT_OBJECT });
+            confirmProcedures = await connection.execute(
+                consultConfirmMatQuerie,
+                [],
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
         }
 
         if (confirmProcedures.length === 0) {
@@ -158,17 +166,19 @@ export async function confirmProcedures() {
             };
         };
 
+        // return;
         let proceduresToUpdate = await connection.executeMany(
             confirmProceduresQuerie,
             confirmProcedures.rows.map(item => ({
                 pro_fat: item.CD_PRO_FAT,
                 new_value: item.NEW_VALUE,
-                codeTable
+                codeTable,
+                comp: data
             })),
             { autoCommit: true }
         );
 
-
+        // Limpa tabela de importação
         await connection.execute('delete from dbahums.de_para_hums', [], { autoCommit: true });
         console.log('limpeza de tabela de importacao realizada.');
 
@@ -311,8 +321,6 @@ export async function deleteCompetenceIdComp(comp) {
         const data = new Date(comp.competencia);
 
         const codTable = parseInt(comp.idTable);
-
-
 
         const sql = `
             select 

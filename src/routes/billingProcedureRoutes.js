@@ -15,7 +15,8 @@ router.get('/return-competence-synthetic',
 );
 
 router.post('/import', upload.single('file'), authorize(['A']), importFileController);
-router.post('/update', authorize(['A']), insertDataController);
+// router.post('/update', authorize(['A']), insertDataController);
+router.post('/update', insertDataController);
 
 router.delete('/delete', authorize(['A']), deleteCompetenceController)
 router.delete('/delete/last-competence', authorize(['A']), deleteLastCompetenceController);
