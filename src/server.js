@@ -1,6 +1,6 @@
 import app from './app.js';
 import config from "./config/build-config.js";
-import { cleanTemporaryFolders } from './services/uploadService.js';
+import services from './services/uploadService.js';
 
 const PORT = config.port;
 
@@ -12,7 +12,7 @@ const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Serviço  : ${config.service}`);
     console.log(`Porta    : ${config.port}`);
     console.log("=================================");
-    cleanTemporaryFolders();
+    services.cleanTemporaryFolders();
 });
 
 server.on('error', (error) => {

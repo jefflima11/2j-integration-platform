@@ -1,6 +1,6 @@
 import oracledb from 'oracledb';
 import bcrypt from 'bcryptjs';
-import { getConnection } from '../database/connection.js'
+import getConnection from '../database/connection.js'
 import userQueries from '../queries/userQuerie.js'
 
 async function verifyEmployee(employeeData) {

@@ -1,14 +1,10 @@
 import multer from 'multer';
 import fs from 'fs/promises';
 import path from 'path';
-import { createFolders } from '../utils/createTemporaryFolders.js'
-import config from '../config/build-config.js'
-
-const uploadPath = path.join('..', config.folder, 'uploads');
+import createFolders from '../utils/createTemporaryFolders.js'
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        // cb(null, uploadPath);
         cb(null, path.join('./uploads'));
     },
     filename: (req, file, cb) => {
@@ -16,9 +12,9 @@ const storage = multer.diskStorage({
     }
 });
 
-export const upload = multer({ 
+const uploadFile = multer({
     storage: storage,
-    fileFilter: function(req, file, cb) {
+    fileFilter: function (req, file, cb) {
         if (file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || file.mimetype === 'application/vnd.ms-excel') {
             cb(null, true);
         } else {
@@ -27,9 +23,9 @@ export const upload = multer({
     }
 });
 
-export const uploadSignature = multer({
+const uploadSignature = multer({
     storage: storage,
-    fileFilter: function(req, file, cb) {
+    fileFilter: function (req, file, cb) {
         if (file.mimetype === 'image/jpeg' || file.mimetype === 'image/png') {
             cb(null, true);
         } else {
@@ -38,9 +34,9 @@ export const uploadSignature = multer({
     }
 });
 
-export async function cleanTemporaryFolders() {
+async function cleanTemporaryFolders() {
 
-    const { uploadsDir, tempDir} = await createFolders();
+    const { uploadsDir, tempDir } = await createFolders();
 
     try {
 
@@ -73,8 +69,13 @@ export async function cleanTemporaryFolders() {
             }
         }
 
-        // next()
     } catch (err) {
         console.log({ tempDir: err });
     }
 };
+
+export default {
+    uploadSignature,
+    uploadFile,
+    cleanTemporaryFolders
+}

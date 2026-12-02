@@ -1,30 +1,60 @@
 import { setDbConfig } from '../database/configuration.js';
-import { createPool } from '../database/connection.js';
-import { verifica_tabelas } from '../services/tableServices.js';
+import connection from '../database/connection.js';
+import tableServices from '../services/tableServices.js';
 
-async function databaseController(req, res) {
+async function setDatabase(req, res) {
 
-    const { userDB, passwordDB, connectDB, dirDB, secretKeyDB } = req.body;
+    const {
+        userDB,
+        passwordDB,
+        connectDB,
+        dirDB,
+        secretKeyDB
+    } = req.body;
 
     try {
-        const config = { userDB, passwordDB, connectDB, dirDB, secretKeyDB };
+        const config = {
+            userDB,
+            passwordDB,
+            connectDB,
+            dirDB,
+            secretKeyDB
+        };
 
-        setDbConfig({ userDB, passwordDB, connectDB, dirDB, secretKeyDB });
-        
-        await createPool(config);
-        await verifica_tabelas();
+        setDbConfig({
+            userDB,
+            passwordDB,
+            connectDB,
+            dirDB,
+            secretKeyDB
+        });
 
-        res.status(201).json({ 
+        await connection.createPool(config);
+
+        res.status(201).json({
             message: 'Banco configurado e pool criado com sucesso'
         });
     } catch (err) {
-        res.status(500).json({ 
+        res.status(500).json({
             message: 'Erro ao configurar banco de dados',
             err
         });
     }
+};
+
+async function createObjects(req, res) {
+
+    try {
+        const r = await tableServices.verifyTables();
+        console.log(r)
+
+        res.status(200).json(r)
+    } catch (err) {
+        console.log(err)
+    }
 }
 
-export {
-    databaseController
+export default {
+    setDatabase,
+    createObjects
 }

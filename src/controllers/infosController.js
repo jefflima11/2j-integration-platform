@@ -1,10 +1,20 @@
-import { infosModel } from '../models/infosModel.js';
+import infsModel from '../models/informationsModel.js';
 
-export async function infosController(req, res) {
+async function infs(req, res) {
     try {
-        const infos = await infosModel();
-        res.status(200).json({ empresa: infos, user_logged: req.user.user });
+        const infs = await infsModel.allInfs();
+        res.status(200).json({
+            empresa: infs,
+            user_logged: req.user.user
+        });
     } catch (error) {
-        res.status(500).json({ message: 'Erro ao buscar informações', error: error.message });
+        res.status(500).json({
+            message: 'Erro ao buscar informações',
+            error: error.message
+        });
     };
 };
+
+export default {
+    infs
+}

@@ -1,29 +1,35 @@
 import oracledb from 'oracledb';
+
 let pool = null;
 
-export async function createPool(config) {
+async function createPool(config) {
     if (pool) return pool;
 
     oracledb.initOracleClient({ libDir: config.dirDB });
 
-    pool = await oracledb.createPool({
-        user: config.userDB,
-        password: config.passwordDB,
-        connectString: config.connectDB,
-        poolMin: 1,
-        poolMax: 15,
-        poolIncrement: 2,
-        queueTimeout: 10000
-    });
+    try {
+        pool = await oracledb.createPool({
+            user: config.userDB,
+            password: config.passwordDB,
+            connectString: config.connectDB,
+            poolMin: 1,
+            poolMax: 15,
+            poolIncrement: 2,
+            queueTimeout: 10000
+        });
+        return pool;
+    } catch (err) {
+        console.log(err)
+    }
+    console.log('tgst')
 
-    return pool;
 }
 
-export function isPoolReady() {
+function isPoolReady() {
     return !!pool;
 }
 
-export async function getConnection() {
+async function getConnection() {
     if (!pool) {
         throw new Error('Banco não configurado');
     }
@@ -31,4 +37,9 @@ export async function getConnection() {
     const conn = await pool.getConnection();
     conn.callTimeout = 15000;
     return conn;
+}
+
+export default {
+    getConnection,
+    createPool
 }

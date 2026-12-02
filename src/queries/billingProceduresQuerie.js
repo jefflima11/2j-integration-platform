@@ -1,4 +1,4 @@
-export const verifyImpBraQuerie = `
+const verifyImpBra = `
     with de_para as (
     select
         cd_tiss,
@@ -49,7 +49,7 @@ export const verifyImpBraQuerie = `
     dp.cd_tiss is null
 `;
 
-export const verifyImpSimproQuerie = `
+const verifyImpSimpro = `
     with de_para as (
     select
         cd_tuss,
@@ -100,33 +100,27 @@ export const verifyImpSimproQuerie = `
     dp.cd_tuss is null
 `;
 
-export const verifyValid = `
-    SELECT DISTINCT 0 FROM DBAMV.VAL_PRO WHERE DT_VIGENCIA = TO_DATE(SYSDATE,'DD/MM/YY')
-`;
-
-export const insertFromToQuerie = `
-    insert into dbahums.de_para_hums (
+const insertImport = `
+    insert into twojsystem.imp_pro (
         cd_tiss, 
+        cd_tuss,
         dt_vigencia, 
         vl_honorario, 
         vl_operacional, 
         vl_total, 
-        sn_ativo, 
-        nm_usuario,
-        cd_tuss
+        nm_usuario
     ) values (
-        :tiss,
+        :tuss,
         sysdate,
         0,
         0,
         :valor,
         'S',
-        user,
-        :tuss
+        user
     )
 `;
 
-export const consultConfirmQuerie = `
+const consultConfirmMed = `
     select
         dp.cd_tiss,
         ib.cd_pro_fat,
@@ -157,7 +151,7 @@ export const consultConfirmQuerie = `
         ib.cd_tab_fat = 1
 `;
 
-export const consultConfirmMatQuerie = `
+const consultConfirmMat = `
     with last_value as (
         select
         dt_vigencia,
@@ -198,8 +192,7 @@ export const consultConfirmMatQuerie = `
       lv.dt_vigencia
 `;
 
-
-export const confirmProceduresQuerie = `
+const confirmProcedures = `
     INSERT INTO DBAMV.VAL_PRO(
         CD_TAB_FAT,
         CD_PRO_FAT,
@@ -221,14 +214,24 @@ export const confirmProceduresQuerie = `
     )
 `;
 
-export const verifyValidQuerie = `
+const verifyValid = `
     select
         1
     from
         dbamv.val_pro
     where
-        dt_vigencia = to_char(sysdate, 'dd/mm/yy')
+        trunc(dt_vigencia) = :data
         and cd_tab_fat = :tab_fat
     group by
         1
 `;
+
+export default {
+    verifyImpBra,
+    verifyImpSimpro,
+    verifyValid,
+    insertImport,
+    consultConfirmMed,
+    consultConfirmMat,
+    confirmProcedures
+}

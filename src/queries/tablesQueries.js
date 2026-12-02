@@ -34,9 +34,14 @@ const createTablePadPro = `
     )
 `;
 
-export {
-    verifySequence,
-    createSequence,
-    verifyExistTablePadPro,
-    createTablePadPro
+const verifyViewTables = `
+    select * from twojsystem.vw_tables_exists 
+`;
+
+export default {
+    // verifySequence,
+    // createSequence,
+    // verifyExistTablePadPro,
+    // createTablePadPro,
+    verifyViewTables
 }

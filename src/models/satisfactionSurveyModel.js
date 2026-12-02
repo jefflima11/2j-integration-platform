@@ -1,12 +1,16 @@
-import { getConnection } from '../database/connection.js';
+import getConnection from '../database/connection.js';
 import oracledb from 'oracledb';
-import { patientInfoQuery, allPatientsQuerie } from '../queries/satisfactionSurveyQueries.js';
+import patientsInfos from '../queries/satisfactionSurveyQueries.js';
 
-export async function patientInfo(cdPatient) {
+async function patInf(atendimento) {
     const connection = await getConnection();
 
     try {
-        const { rows: rows } = await connection.execute(patientInfoQuery, { cdPatient }, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        const { rows: rows } = await connection.execute(
+            patientsInfos.patientInformation,
+            { atend: atendimento },
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
 
         return rows;
     } catch (error) {
@@ -16,12 +20,12 @@ export async function patientInfo(cdPatient) {
     }
 };
 
-export async function infoAllPatients() {
+async function infoDiscPat() {
     const connection = await getConnection();
 
     try {
         const r = await connection.execute(
-            allPatientsQuerie,
+            patientsInfos.dischargedPatients,
             [],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -51,3 +55,8 @@ export async function infoAllPatients() {
         }
     }
 };
+
+export default {
+    patInf,
+    infoDiscPat
+}

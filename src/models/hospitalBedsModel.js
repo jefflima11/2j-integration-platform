@@ -1,15 +1,17 @@
-import { getConnection } from '../database/connection.js';
+import getConnection from '../database/connection.js';
 import oracledb from 'oracledb';
-import { allHospitalBedsStatusQuery, hospitalBedsStatusQuery, cleaningRequestQuery, waitingConfirmationQuery, verifyRequestQuery, startCleaningQuery, updateAfterCleaningQuery, requestCompleteQuery, checkEmployeeQuery, confirmationRequestQuery, refuseCleanRequestQuery, checkListFormQuery, verifyCheckoutQuery } from '../queries/hospitalBedsQueries.js';
 import fs from 'fs/promises';
+import hospitalBedsQueries from '../queries/hospitalBedsQueries.js';
 
-export async function allHospitalBedsStatusModel() {
+async function allHospitalBedsStatus() {
     const connection = await getConnection();
 
     try {
-        const { rows: allHospitalBedsStatus } = await connection.execute(allHospitalBedsStatusQuery, [], 
-                { outFormat: oracledb.OUT_FORMAT_OBJECT}
-            );
+        const { rows: allHospitalBedsStatus } = await connection.execute(
+            hospitalBedsQueries.allHospitalBedsStatus,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
         return allHospitalBedsStatus;
     } catch (err) {
 
@@ -18,49 +20,65 @@ export async function allHospitalBedsStatusModel() {
     };
 };
 
-export async function hospitalBedsStatusModel() {
+async function hospitalBedsStatus() {
     const connection = await getConnection();
 
     try {
-        const {rows: hospitalBedsStatus} = await connection.execute(hospitalBedsStatusQuery, [], { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        const { rows: hospitalBedsStatus } = await connection.execute(
+            hospitalBedsQueries.hospitalBedsStatus,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
         return hospitalBedsStatus;
-    } catch(err) {
+    } catch (err) {
         return err;
     } finally {
         await connection.close();
     };
 };
 
-export async function cleaningRequestModel() {
+async function cleaningRequest() {
     const connection = await getConnection();
 
     try {
-        const {rows: cleaningRequests} = await connection.execute(cleaningRequestQuery, [], { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        const { rows: cleaningRequests } = await connection.execute(
+            hospitalBedsQueries.cleaningRequest,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
         return cleaningRequests;
-    } catch(err) {
+    } catch (err) {
         return err;
     } finally {
         await connection.close();
     };
 };
 
-export async function waitingConfirmationModel() {
+async function waitingConfirmation() {
     const connection = await getConnection();
 
     try {
-        const {rows: waitingConfirmations} = await connection.execute(waitingConfirmationQuery, [], { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        const { rows: waitingConfirmations } = await connection.execute(
+            hospitalBedsQueries.waitingConfirmation,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
         return waitingConfirmations;
-    } catch(err) {
+    } catch (err) {
         return err;
     } finally {
         await connection.close();
     };
 };
 
-export async function updateCleanRequestModel(request, user) {
+async function updateCleanRequest(request, user) {
     const connection = await getConnection();
     try {
-        const {rows: [verifyRequest]} = await connection.execute(verifyRequestQuery, [request], { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        const { rows: [verifyRequest] } = await connection.execute(
+            hospitalBedsQueries.verifyRequest,
+            [request],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
 
         if (!verifyRequest) {
             return 'Solicitação não encontrada';
@@ -70,7 +88,7 @@ export async function updateCleanRequestModel(request, user) {
 
             const userUppper = user.toUpperCase();
 
-            const {rows: [employee]} = await connection.execute(`
+            const { rows: [employee] } = await connection.execute(`
                 with raw_data as (
                     select
                         upper(u.cd_usuario) cd_usuario,
@@ -89,9 +107,13 @@ export async function updateCleanRequestModel(request, user) {
                     cd_usuario = :userUppper
                 `,
                 { userUppper },
-                { outFormat: oracledb.OUT_FORMAT_OBJECT }); 
+                { outFormat: oracledb.OUT_FORMAT_OBJECT });
 
-            const cleaningRequest = await connection.execute(startCleaningQuery, {request, func: employee.CD_FUNC}, { autoCommit: true });
+            const cleaningRequest = await connection.execute(
+                hospitalBedsQueries.startCleaning,
+                { request, func: employee.CD_FUNC },
+                { autoCommit: true }
+            );
 
             if (cleaningRequest.rowsAffected === 1) {
                 cleaningRequest.updateMessage = 'Limpeza iniciada com sucesso';
@@ -101,8 +123,12 @@ export async function updateCleanRequestModel(request, user) {
         } else if (verifyRequest['DT_HR_INI_ROUPARIA'] === null) {
             //ainda não implementado
         } else if (verifyRequest['DT_HR_INI_POS_HIGIENIZA'] === null) {
-            const afterCleaning = await connection.execute(updateAfterCleaningQuery, [request], { autoCommit: true });
-            
+            const afterCleaning = await connection.execute(
+                hospitalBedsQueries.updateAfterCleaning,
+                [request],
+                { autoCommit: true }
+            );
+
             if (afterCleaning.rowsAffected === 1) {
                 afterCleaning.updateMessage = 'Pos higienizacao iniciada com sucesso';
             }
@@ -112,14 +138,14 @@ export async function updateCleanRequestModel(request, user) {
             return 'Solicitação aguardando confirmação ou já finalizada';
         }
 
-    } catch(err) {
+    } catch (err) {
         return err;
     } finally {
         await connection.close();
     };
 };
 
-export async function confirmCleanRequestModel(request, employee, observation, user) {
+async function confirmCleanRequest(request, employee, observation, user) {
 
     // if (!employee) {
     //     return 'Funcionário é obrigatório para confirmar a solicitação';
@@ -132,15 +158,19 @@ export async function confirmCleanRequestModel(request, employee, observation, u
     const connection = await getConnection();
 
     try {
-        
-        const { rows: [verifyRequestComplete] } = await connection.execute(requestCompleteQuery, [request], { outFormat: oracledb.OUT_FORMAT_OBJECT });
-        
+
+        const { rows: [verifyRequestComplete] } = await connection.execute(
+            hospitalBedsQueries.requestComplete,
+            [request],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
         if (!verifyRequestComplete || verifyRequestComplete['SN_REALIZADO'] === 'S') {
             return 'Solicitação não encontrada ou já foi confirmada anteriormente';
         } else {
             const userUppper = user.toUpperCase();
 
-            const {rows: [cdfunc]} = await connection.execute(`
+            const { rows: [cdfunc] } = await connection.execute(`
                 with raw_data as (
                     select
                         upper(u.cd_usuario) cd_usuario,
@@ -159,17 +189,25 @@ export async function confirmCleanRequestModel(request, employee, observation, u
                     cd_usuario = :userUppper
                 `,
                 { userUppper },
-                { outFormat: oracledb.OUT_FORMAT_OBJECT }); 
-            
-            const { rows: [checkEmployee]} = await connection.execute(checkEmployeeQuery, [cdfunc.CD_FUNC], { outFormat: oracledb.OUT_FORMAT_OBJECT });
+                { outFormat: oracledb.OUT_FORMAT_OBJECT });
+
+            const { rows: [checkEmployee] } = await connection.execute(
+                hospitalBedsQueries.checkEmployee,
+                [cdfunc.CD_FUNC],
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
 
             if (!checkEmployee) {
                 return 'Funcionário não encontrado';
             }
 
             try {
-                const confirmationRequest = await connection.execute(confirmationRequestQuery, [cdfunc.CD_FUNC, observation, request], { autoCommit: true });
-                
+                const confirmationRequest = await connection.execute(
+                    hospitalBedsQueries.confirmationRequest,
+                    [cdfunc.CD_FUNC, observation, request],
+                    { autoCommit: true }
+                );
+
                 if (confirmationRequest.rowsAffected === 1) {
                     confirmationRequest.confirmationMessage = 'Solicitação de limpeza confirmada com sucesso';
                 }
@@ -182,38 +220,42 @@ export async function confirmCleanRequestModel(request, employee, observation, u
 
         }
 
-    } catch(err) {
+    } catch (err) {
         return err;
     } finally {
         await connection.close();
     };
 };
 
-export async function refuseCleanRequestModel(request) {
+async function refuseCleanRequest(request) {
     const connection = await getConnection();
 
     try {
         const { rows: [verifyRequest] } = await connection.execute(verifyRequestQuery, [request], { outFormat: oracledb.OUT_FORMAT_OBJECT });
-        
+
         if (!verifyRequest) {
             return 'Solicitação não encontrada';
         } else if (verifyRequest['DT_HR_INI_POS_HIGIENIZA'] !== null) {
-            const { rowsAffected: refuseCleanRequest} = await connection.execute(refuseCleanRequestQuery, {request}, { autoCommit: true });
-            
+            const { rowsAffected: refuseCleanRequest } = await connection.execute(
+                hospitalBedsQueries.refuseCleanRequest,
+                { request },
+                { autoCommit: true }
+            );
+
             if (refuseCleanRequest === 1) {
                 return 'Solicitação de limpeza recusada com sucesso';
             }
         } else {
             return 'Solicitação não esta em estado de limpeza finalizada para recusa';
         }
-    } catch(err) {
+    } catch (err) {
         return err;
     } finally {
         await connection.close();
     };
 };
 
-export async function checkListFormModel(params, signature) {
+async function checkListForm(params, signature) {
     let connection;
 
     const imageBuffer = await fs.readFile(signature.path);
@@ -223,22 +265,8 @@ export async function checkListFormModel(params, signature) {
 
         const cleanParams = { ...params };
 
-        // Object.keys(cleanParams).forEach(key => {
-        //     if (!cleanParams[key]) {
-        //         cleanParams[key] = 'N';
-        //     }
-        // });
-
-        // if (cleanParams.solicLimp === 'N' || cleanParams.solicLimp === 'S') {
-        //     cleanParams.solicLimp = null;
-        // }
-
-        // if (cleanParams.observacao === 'N' || cleanParams.observacao === 'S') {
-        //     cleanParams.observacao = null;
-        // }
-        
         const result = await connection.execute(
-            checkListFormQuery,
+            hospitalBedsQueries.checkListForm,
             [
                 cleanParams.solicLimp,
                 cleanParams.tipo,
@@ -290,11 +318,15 @@ export async function checkListFormModel(params, signature) {
     }
 }
 
-export async function verifyCheckoutModel(cdLeito) {
+async function verifyCheckout(cdLeito) {
     const connection = await getConnection();
 
     try {
-        const { rows: [verifyCheckout] } = await connection.execute(verifyCheckoutQuery, [cdLeito.cdLeito], { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        const { rows: [verifyCheckout] } = await connection.execute(
+            hospitalBedsQueries.verifyCheckout,
+            [cdLeito.cdLeito],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
 
         return verifyCheckout || { code: 501, message: 'Nao existe checkin para o leito informado' };
     } catch (err) {
@@ -308,4 +340,16 @@ export async function verifyCheckoutModel(cdLeito) {
             }
         }
     }
+}
+
+export default {
+    allHospitalBedsStatus,
+    hospitalBedsStatus,
+    cleaningRequest,
+    waitingConfirmation,
+    updateCleanRequest,
+    confirmCleanRequest,
+    refuseCleanRequest,
+    checkListForm,
+    verifyCheckout
 }

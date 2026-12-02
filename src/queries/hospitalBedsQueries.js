@@ -1,4 +1,4 @@
-export const allHospitalBedsStatusQuery = `
+const allHospitalBedsStatus = `
     with leit as (
         select distinct
             a.cd_leito,
@@ -64,7 +64,8 @@ export const allHospitalBedsStatusQuery = `
             on l.cd_atendimento = co.cd_atendimento
 `;
 
-export const hospitalBedsStatusQuery = `Select 
+const hospitalBedsStatus = `
+    Select 
                 ds_unid_int,
                 status,
                 Count(status) total
@@ -94,7 +95,8 @@ export const hospitalBedsStatusQuery = `Select
             status
 `;
 
-export const cleaningRequestQuery = `Select
+const cleaningRequest = `
+    Select
                 ds_unid_int,
                 Case 
                     When dt_inicio_higieniza Is Null And dt_hr_ini_rouparia Is Null And dt_hr_ini_pos_higieniza Is Null Then 'PARA HIGIENIZACAO'
@@ -129,9 +131,11 @@ export const cleaningRequestQuery = `Select
                 And dt_hr_ini_pos_higieniza Is Null
 `;
 
-export const waitingConfirmationQuery = `select * from twojsystem.vw_post_cleaning`;
+const waitingConfirmation = `
+    select * from twojsystem.vw_post_cleaning
+`;
 
-export const startCleaningQuery = `
+const startCleaning = `
     UPDATE 
         dbamv.solic_limpeza
     SET 
@@ -145,7 +149,8 @@ export const startCleaningQuery = `
         cd_solic_limpeza = :request
 `;
 
-export const verifyRequestQuery = `Select 
+const verifyRequest = `
+    Select 
                 dt_inicio_higieniza,
                 dt_hr_ini_rouparia,
                 dt_hr_ini_pos_higieniza
@@ -155,7 +160,8 @@ export const verifyRequestQuery = `Select
                 cd_solic_limpeza = :request
 `;
 
-export const updateAfterCleaningQuery = `UPDATE 
+const updateAfterCleaning = `
+    UPDATE 
                     dbamv.solic_limpeza
                 SET DT_HR_FIM_HIGIENIZA = sysdate,
                     DT_HR_INI_POS_HIGIENIZA = sysdate
@@ -163,7 +169,8 @@ export const updateAfterCleaningQuery = `UPDATE
                     cd_solic_limpeza = :request
 `;
 
-export const requestCompleteQuery = `SELECT 
+const requestComplete = `
+    SELECT 
                     sn_realizado 
                 FROM 
                     dbamv.solic_limpeza 
@@ -171,7 +178,8 @@ export const requestCompleteQuery = `SELECT
                     cd_solic_limpeza = :request
 `;
 
-export const checkEmployeeQuery = `SELECT 
+const checkEmployee = `
+    SELECT 
                     1
                 FROM
                     dbamv.funcionario f
@@ -181,7 +189,8 @@ export const checkEmployeeQuery = `SELECT
                     and fe.cd_espec = 38
 `;
 
-export const confirmationRequestQuery = `UPDATE 
+const confirmationRequest = `
+    UPDATE 
                     dbamv.solic_limpeza
                 SET 
                     DT_REALIZADO = sysdate,
@@ -194,7 +203,8 @@ export const confirmationRequestQuery = `UPDATE
                     cd_solic_limpeza = :request
 `;
 
-export const refuseCleanRequestQuery = `UPDATE 
+const refuseCleanRequest = `
+    UPDATE 
                     dbamv.solic_limpeza
                 SET DT_INICIO_HIGIENIZA = null,
                     HR_INICIO_HIGIENIZA = null,
@@ -208,7 +218,7 @@ export const refuseCleanRequestQuery = `UPDATE
                     cd_solic_limpeza = :request
 `;
 
-export const checkListFormQuery = `
+const checkListForm = `
     begin
         dbahums.sp_insert_check_list_2j_hums(
             :solicLimp,
@@ -239,4 +249,22 @@ export const checkListFormQuery = `
     end;
 `;
 
-export const verifyCheckoutQuery = `select * from dbahums.vw_checkin_2j_hums where cd_leito = :cdLeito`;
+const verifyCheckout = `
+    select * from dbahums.vw_checkin_2j_hums where cd_leito = :cdLeito
+`;
+
+export default {
+    allHospitalBedsStatus,
+    hospitalBedsStatus,
+    cleaningRequest,
+    waitingConfirmation,
+    startCleaning,
+    verifyRequest,
+    updateAfterCleaning,
+    requestComplete,
+    checkEmployee,
+    confirmationRequest,
+    refuseCleanRequest,
+    checkListForm,
+    verifyCheckout
+}

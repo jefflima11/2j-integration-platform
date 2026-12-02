@@ -6,10 +6,6 @@ const app = express();
 
 app.set('trust proxy', 1);
 
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok' });
-});
-
 app.use(cors());
 app.use(express.json());
 app.use(routes);

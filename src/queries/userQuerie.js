@@ -16,30 +16,34 @@ const insertNewUser = `
     )
 `;
 
-const allUsers = `SELECT 
+const allUsers = `
+    SELECT 
     CD_USUARIO, 
     NM_USUARIO, 
     DECODE(ROLE, 'N', 'Normal', 'A', 'Administrador', 'L', 'Concierge', 'O', 'Outros') ROLE
     FROM DBAHUMS.USERS
 `;
 
-const checkUserExistence = `SELECT CD_USUARIO
+const checkUserExistence = `
+    SELECT CD_USUARIO
     FROM DBAHUMS.USERS
     WHERE CD_USUARIO = :username
 `;
 
-const updatePasswordQuerie = `UPDATE DBAHUMS.USERS
-    SET 
-    PASSWORD = :hashedPassword,
+const updatePassword = `
+    UPDATE DBAHUMS.USERS
+    SET PASSWORD = :hashedPassword,
     UPDATED_AT = SYSDATE
     WHERE CD_USUARIO = :username
 `;
 
-const inactiveFilter = `AND INATIVATED_AT IS NOT NULL`;
+const inactiveFilter = `
+    AND INATIVATED_AT IS NOT NULL
+`;
 
-const inactiveUser = `UPDATE DBAHUMS.USERS
-    SET 
-    INATIVATED_AT = SYSDATE,
+const inactiveUser = `
+    UPDATE DBAHUMS.USERS
+    SET INATIVATED_AT = SYSDATE,
     UPDATED_AT = SYSDATE
     WHERE CD_USUARIO = :userName
 `;
@@ -68,7 +72,7 @@ export default {
     insertNewUser,
     allUsers,
     checkUserExistence,
-    updatePasswordQuerie,
+    updatePassword,
     inactiveFilter,
     inactiveUser,
     insertNewEmployee

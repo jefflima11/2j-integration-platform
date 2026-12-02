@@ -1,46 +1,46 @@
-import { getConnection } from "../database/connection.js";
-import { verifySequence, createSequence, verifyExistTablePadPro, createTablePadPro } from '../queries/tablesQueries.js'
+import oracledb from 'oracledb';
+import connection from "../database/connection.js";
+import tablesQueries from '../queries/tablesQueries.js'
 
-export async function verifica_tabelas() {
-    const connection = await getConnection();
+async function verifyTables() {
+    const con = await connection.getConnection();
 
-    try {
-        const seq = await connection.execute(verifySequence);
+    // try {
+    //     const r = await con.execute(
+    //         tablesQueries.verifyViewTables,
+    //         {},
+    //         { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    //     );
 
-        if (!seq || seq.rows.length === 0) {
-            try {
-                await connection.execute(createSequence,[], { autoCommit: true });
-    
-                console.log("Sequencia de padronização de produtos criada com sucesso.");
-            } catch(createError) {
-                console.error("Erro ao criar sequencia':", createError);
-            }
 
-        }
 
-    } catch(error) {
-        if(error.code === 'ORA-02289') { 
-        } else {
-            console.error(error.message);
-        }
+    //     return r
+    // } catch (err) {
+    //     return {
+    //         code: err.code,
+    //         message: err.message
+    //     }
+    // }
 
-    }
+    const r = await con.execute(
+        tablesQueries.verifyViewTables,
+        {},
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
-    try {
-        const result = await connection.execute(verifyExistTablePadPro);
+    console.log(r)
 
-        if(!result) {
-            console.log("Tabela de padronização criada com sucesso.");
-        }
+};
 
-    } catch(error) {
-        if(error.code === 'ORA-00942') { 
-            try {
-                await connection.execute(createTablePadPro,[], { autoCommit: true });
-                    console.log("Tabela de padronização criada com sucesso.");
-            } catch(createError) {
-                console.error("Erro ao criar tabela de padronização:", createError);
-            }  
-        }
-    } 
+// async function createTables() {
+//     try {
+
+//     } catch (err) {
+
+//     }
+// };
+
+
+export default {
+    verifyTables
 }
