@@ -5,30 +5,15 @@ import tablesQueries from '../queries/tablesQueries.js'
 async function verifyTables() {
     const con = await connection.getConnection();
 
-    // try {
-    //     const r = await con.execute(
-    //         tablesQueries.verifyViewTables,
-    //         {},
-    //         { outFormat: oracledb.OUT_FORMAT_OBJECT }
-    //     );
-
-
-
-    //     return r
-    // } catch (err) {
-    //     return {
-    //         code: err.code,
-    //         message: err.message
-    //     }
-    // }
-
     const r = await con.execute(
         tablesQueries.verifyViewTables,
         {},
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
 
-    console.log(r)
+    if (r.errorNum === 942) {
+        await con.execute()
+    }
 
 };
 

@@ -38,6 +38,11 @@ const verifyViewTables = `
     select * from twojsystem.vw_tables_exists 
 `;
 
+const createViewTables = `
+    create or replace view twojsystem.vw_tables_exists as
+    
+`
+
 export default {
     // verifySequence,
     // createSequence,
