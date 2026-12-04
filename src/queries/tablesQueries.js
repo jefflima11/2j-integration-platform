@@ -1,4 +1,4 @@
-const verifySequence = `
+export const verifySequence = `
     Select
         sequence_name
     From
@@ -7,20 +7,20 @@ const verifySequence = `
         sequence_name = 'SEQ_PAD_PRO'
 `;
 
-const createSequence = `
+export const createSequence = `
     CREATE SEQUENCE  
         DBAHUMS.SEQ_PAD_PRO  MINVALUE 1 MAXVALUE 9999999999999999999999999999 
     INCREMENT BY 1 START WITH 1 CACHE 20 NOORDER  NOCYCLE
 `;
 
-const verifyExistTablePadPro = `
+export const verifyExistTablePadPro = `
     select 
         1
     from
         dbahums.pad_pro_hums
 `;
 
-const createTablePadPro = `
+export const createTablePadPro = `
     CREATE TABLE DBAHUMS.PAD_PRO_HUMS (
         CD_PAD_PRO INT PRIMARY KEY,
         CD_PRODUTO INT NOT NULL,
@@ -34,19 +34,11 @@ const createTablePadPro = `
     )
 `;
 
-const verifyViewTables = `
+export const verifyViewTables = `
     select * from twojsystem.vw_tables_exists 
 `;
 
-const createViewTables = `
+export const createViewTables = `
     create or replace view twojsystem.vw_tables_exists as
     
 `
-
-export default {
-    // verifySequence,
-    // createSequence,
-    // verifyExistTablePadPro,
-    // createTablePadPro,
-    verifyViewTables
-}

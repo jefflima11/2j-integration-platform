@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { authorize } from '../middlewares/authorize.js';
-import hospitalBedsController from '../controllers/hospitalBedsController.js';
-import uploads from '../services/uploadService.js';
+import  * as BedsController from '../controllers/hospitalBedsController.js';
+import * as uploads from '../services/uploadService.js';
 
 const router = Router();
 
-router.get('/all-hospital-beds', authorize(['A', 'L']), hospitalBedsController.allHospitalBedsStatus);
-router.get('/verify-checkout/:cdLeito', authorize(['A', 'L']), hospitalBedsController.verifyCheckout);
+router.get('/all-hospital-beds', authorize(['A', 'L']), BedsController.allHospitalBedsStatus);
+router.get('/verify-checkout/:cdLeito', authorize(['A', 'L']), BedsController.verifyCheckout);
 
-router.post('/check-list-items', authorize(['A', 'L']), uploads.uploadSignature.single('signature'), hospitalBedsController.checkListForm);
+router.post('/check-list-items', authorize(['A', 'L']), uploads.uploadSignature.single('signature'), BedsController.checkListForm);
 
 export default router;

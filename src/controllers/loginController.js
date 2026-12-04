@@ -1,6 +1,6 @@
-import loginModel from '../models/loginModel.js';
+import * as loginModel from '../models/loginModel.js';
 
-async function returnLogin(req, res) {
+export async function returnLogin(req, res) {
     const { username, password } = req.body;
 
     try {
@@ -9,8 +9,4 @@ async function returnLogin(req, res) {
     } catch (err) {
         res.status(401).json({ erro: err.message });
     };
-};
-
-export default {
-    returnLogin
 };

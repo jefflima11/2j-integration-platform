@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-import connection from '../database/connection.js';
+import * as dbConnection from '../database/connection.js';
 import loginQueries from '../queries/loginQueries.js';
 import { getDbConfig } from '../database/configuration.js'
 
@@ -17,7 +17,7 @@ export async function login(username, password) {
     let con;
 
     try {
-        con = await connection.getConnection();
+        con = await dbConnection.getConnection();
 
         const user = await con.execute(
             loginQueries.login,
@@ -48,8 +48,4 @@ export async function login(username, password) {
             await con.close();
         }
     }
-}
-
-export default {
-    login
 }

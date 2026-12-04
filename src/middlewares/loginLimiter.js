@@ -1,6 +1,6 @@
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
-const loginLimiter = rateLimit({
+export const loginLimiter = rateLimit({
     windowMs: 60 * 1000,
     max: 5,
 
@@ -14,7 +14,3 @@ const loginLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false
 });
-
-export default {
-    loginLimiter
-}

@@ -1,8 +1,8 @@
 import { setDbConfig } from '../database/configuration.js';
-import connection from '../database/connection.js';
-import tableServices from '../services/tableServices.js';
+import * as dbConnection from '../database/connection.js';
+import * as tables from '../services/tableServices.js';
 
-async function setDatabase(req, res) {
+export async function setDatabase(req, res) {
 
     const {
         userDB,
@@ -29,7 +29,7 @@ async function setDatabase(req, res) {
             secretKeyDB
         });
 
-        await connection.createPool(config);
+        await dbConnection.createPool(config);
 
         res.status(201).json({
             message: 'Banco configurado e pool criado com sucesso'
@@ -42,19 +42,14 @@ async function setDatabase(req, res) {
     }
 };
 
-async function createObjects(req, res) {
+export async function createObjects(req, res) {
 
     try {
-        const r = await tableServices.verifyTables();
+        const r = await tables.verifyTables();
         console.log(r)
 
         res.status(200).json(r)
     } catch (err) {
         console.log(err)
     }
-}
-
-export default {
-    setDatabase,
-    createObjects
 }

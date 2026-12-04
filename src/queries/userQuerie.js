@@ -1,4 +1,4 @@
-const insertNewUser = `
+export const insertNewUser = `
     INSERT INTO dbahums.USERS (
         CD_USUARIO, 
         PASSWORD, 
@@ -16,7 +16,7 @@ const insertNewUser = `
     )
 `;
 
-const allUsers = `
+export const allUsers = `
     SELECT 
     CD_USUARIO, 
     NM_USUARIO, 
@@ -24,31 +24,31 @@ const allUsers = `
     FROM DBAHUMS.USERS
 `;
 
-const checkUserExistence = `
+export const checkUserExistence = `
     SELECT CD_USUARIO
     FROM DBAHUMS.USERS
     WHERE CD_USUARIO = :username
 `;
 
-const updatePassword = `
+export const updatePassword = `
     UPDATE DBAHUMS.USERS
     SET PASSWORD = :hashedPassword,
     UPDATED_AT = SYSDATE
     WHERE CD_USUARIO = :username
 `;
 
-const inactiveFilter = `
+export const inactiveFilter = `
     AND INATIVATED_AT IS NOT NULL
 `;
 
-const inactiveUser = `
+export const inactiveUser = `
     UPDATE DBAHUMS.USERS
     SET INATIVATED_AT = SYSDATE,
     UPDATED_AT = SYSDATE
     WHERE CD_USUARIO = :userName
 `;
 
-const insertNewEmployee = `
+export const insertNewEmployee = `
     insert into dbamv.funcionario (
         cd_func,
         nm_func,
@@ -67,13 +67,3 @@ const insertNewEmployee = `
         'N'
     )
 `;
-
-export default {
-    insertNewUser,
-    allUsers,
-    checkUserExistence,
-    updatePassword,
-    inactiveFilter,
-    inactiveUser,
-    insertNewEmployee
-}

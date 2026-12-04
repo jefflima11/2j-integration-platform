@@ -1,13 +1,13 @@
-import getConnection from '../database/connection.js';
-import returnAllEmployees from '../queries/employeeQueries.js';
+import * as dbConnection from '../database/connection.js';
+import * as employeeQueries from '../queries/employeeQueries.js';
 import oracledb from 'oracledb';
 
 export async function allEmployees() {
-    const connection = await getConnection();
+    const connection = await dbConnection.getConnection();
 
     try {
         const { rows: rows } = await connection.execute(
-            returnAllEmployees,
+            employeeQueries.returnAllEmployees,
             [],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -18,7 +18,3 @@ export async function allEmployees() {
         await connection.close();
     };
 };
-
-export default {
-    allEmployees
-}

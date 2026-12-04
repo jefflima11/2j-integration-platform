@@ -1,6 +1,6 @@
-import satisfactionSurveyModel from '../models/satisfactionSurveyModel.js';
+import * as satisfactionSurveyModel from '../models/satisfactionSurveyModel.js';
 
-async function returnInfoPatients(req, res) {
+export async function returnInfoPatients(req, res) {
     const { atendimento } = req.params;
 
     try {
@@ -16,7 +16,7 @@ async function returnInfoPatients(req, res) {
     };
 }
 
-async function returnDischargedPatients(req, res) {
+export async function returnDischargedPatients(req, res) {
 
     try {
         const r = await satisfactionSurveyModel.infoDiscPat();
@@ -29,9 +29,4 @@ async function returnDischargedPatients(req, res) {
             'Erro no controlador'
         )
     }
-}
-
-export default {
-    returnInfoPatients,
-    returnDischargedPatients
 }

@@ -1,4 +1,4 @@
-const verifyImpBra = `
+export const verifyImpBra = `
     with de_para as (
     select
         cd_tiss,
@@ -49,7 +49,7 @@ const verifyImpBra = `
     dp.cd_tiss is null
 `;
 
-const verifyImpSimpro = `
+export const verifyImpSimpro = `
     with de_para as (
     select
         cd_tuss,
@@ -100,27 +100,29 @@ const verifyImpSimpro = `
     dp.cd_tuss is null
 `;
 
-const insertImport = `
-    insert into twojsystem.imp_pro (
+export const insertImport = `
+    insert into dbahums.de_para_hums (
         cd_tiss, 
-        cd_tuss,
         dt_vigencia, 
         vl_honorario, 
         vl_operacional, 
         vl_total, 
-        nm_usuario
+        sn_ativo,
+        nm_usuario,
+        cd_tuss
     ) values (
-        :tuss,
+        :tiss,
         sysdate,
         0,
         0,
         :valor,
         'S',
-        user
+        user,
+        :tuss
     )
 `;
 
-const consultConfirmMed = `
+export const consultConfirmMed = `
     select
         dp.cd_tiss,
         ib.cd_pro_fat,
@@ -151,7 +153,7 @@ const consultConfirmMed = `
         ib.cd_tab_fat = 1
 `;
 
-const consultConfirmMat = `
+export const consultConfirmMat = `
     with last_value as (
         select
         dt_vigencia,
@@ -192,7 +194,7 @@ const consultConfirmMat = `
       lv.dt_vigencia
 `;
 
-const confirmProcedures = `
+export const confirmProcedures = `
     INSERT INTO DBAMV.VAL_PRO(
         CD_TAB_FAT,
         CD_PRO_FAT,
@@ -214,7 +216,7 @@ const confirmProcedures = `
     )
 `;
 
-const verifyValid = `
+export const verifyValid = `
     select
         1
     from
@@ -225,13 +227,3 @@ const verifyValid = `
     group by
         1
 `;
-
-export default {
-    verifyImpBra,
-    verifyImpSimpro,
-    verifyValid,
-    insertImport,
-    consultConfirmMed,
-    consultConfirmMat,
-    confirmProcedures
-}

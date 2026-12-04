@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import loginController from '../controllers/loginController.js';
-import loginLimiter from '../middlewares/loginLimiter.js'
+import * as loginController from '../controllers/loginController.js';
+import * as loginLimiter from '../middlewares/loginLimiter.js'
 
 
 const router = Router();

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authorize } from '../middlewares/authorize.js';
-import employeesController from '../controllers/employeesController.js';
+import * as employeesController from '../controllers/employeesController.js';
 
 const router = Router();
 

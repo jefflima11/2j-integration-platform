@@ -1,6 +1,6 @@
 import app from './app.js';
 import config from "./config/build-config.js";
-import services from './services/uploadService.js';
+import * as services from './services/uploadService.js';
 
 const PORT = config.port;
 

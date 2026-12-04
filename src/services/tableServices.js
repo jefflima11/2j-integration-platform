@@ -1,9 +1,9 @@
 import oracledb from 'oracledb';
-import connection from "../database/connection.js";
-import tablesQueries from '../queries/tablesQueries.js'
+import * as dbConnection from "../database/connection.js";
+import * as tablesQueries from '../queries/tablesQueries.js'
 
-async function verifyTables() {
-    const con = await connection.getConnection();
+export async function verifyTables() {
+    const con = await dbConnection.getConnection();
 
     const r = await con.execute(
         tablesQueries.verifyViewTables,
@@ -24,8 +24,3 @@ async function verifyTables() {
 
 //     }
 // };
-
-
-export default {
-    verifyTables
-}

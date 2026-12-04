@@ -1,5 +1,5 @@
 #define MyAppName "API 2J Systems - Simulação"
-#define MyAppVersion "3.0.31"
+#define MyAppVersion "3.0.35"
 #define MyAppPublisher "2J Systems"
 
 [Setup]

@@ -1,10 +1,10 @@
 import oracledb from 'oracledb';
 import bcrypt from 'bcryptjs';
-import getConnection from '../database/connection.js'
-import userQueries from '../queries/userQuerie.js'
+import * as dbConnection from '../database/connection.js'
+import * as userQueries from '../queries/userQuerie.js'
 
-async function verifyEmployee(employeeData) {
-    const connection = await getConnection();
+export async function verifyEmployee(employeeData) {
+    const connection = await dbConnection.getConnection();
 
     let sql = `
         select
@@ -70,8 +70,8 @@ async function verifyEmployee(employeeData) {
     };
 };
 
-async function verifyUser(nome) {
-    const connection = await getConnection();
+export async function verifyUser(nome) {
+    const connection = await dbConnection.getConnection();
 
     let sql = `
         select
@@ -116,8 +116,8 @@ async function verifyUser(nome) {
     }
 };
 
-async function newUser(userData) {
-    const connection = await getConnection();
+export async function newUser(userData) {
+    const connection = await dbConnection.getConnection();
 
     try {
 
@@ -155,8 +155,8 @@ async function newUser(userData) {
     }
 }
 
-async function allUsers() {
-    const connection = await getConnection();
+export async function allUsers() {
+    const connection = await dbConnection.getConnection();
 
     try {
         const users = await connection.execute(
@@ -171,15 +171,15 @@ async function allUsers() {
     };
 };
 
-async function alterPassword(username, newPassword) {
-    const connection = await getConnection();
+export async function alterPassword(username, newPassword) {
+    const connection = await dbConnection.getConnection();
 
     if (!username) {
         return ({ message: 'Nome de usuário é obrigatório!' });
     }
 
     try {
-        const userExistence = await connection.execute(checkUserExistenceQuerie, { username });
+        const userExistence = await connection.execute(userQueries.checkUserExistence, { username });
 
         if (userExistence.rows.length === 0) {
             return ({ message: 'Usuário não encontrado' });
@@ -188,15 +188,13 @@ async function alterPassword(username, newPassword) {
         return (err);
     };
 
-
     if (!newPassword && !req.password) {
         return ({ message: 'Nova senha é obrigatória' });
     };
 
-
     try {
         const hashedPassword = await bcrypt.hash(newPassword, 10);
-        await connection.execute(updatePasswordQuerie, { hashedPassword, username });
+        await connection.execute(userQueries.updatePassword, { hashedPassword, username });
 
         await connection.commit();
 
@@ -206,11 +204,11 @@ async function alterPassword(username, newPassword) {
     };
 };
 
-async function inactivateUser(username) {
-    const connection = await getConnection();
+export async function inactivateUser(username) {
+    const connection = await dbConnection.getConnection();
 
     try {
-        const querieComplete = checkUserExistenceQuerie + inactiveFilter;
+        const querieComplete = userQueries.checkUserExistence + userQueries.inactiveFilter;
         const user = await connection.execute(querieComplete, { username });
 
         if (user.rows.length > 0) {
@@ -221,7 +219,7 @@ async function inactivateUser(username) {
     }
 
     try {
-        await connection.execute(inactiveUserQuerie, { username }, { autoCommit: true });
+        await connection.execute(userQueries.inactiveUser, { username }, { autoCommit: true });
         return { message: 'Usuário inativado!' };
     } catch (err) {
         if (err.errorNum === 1) {
@@ -236,8 +234,8 @@ async function inactivateUser(username) {
     };
 };
 
-async function userAlterModel(username, name, role, cpf) {
-    const connection = await getConnection();
+export async function userAlter(username, name, role, cpf) {
+    const connection = await dbConnection.getConnection();
 
     const fieldsToUpdate = [];
     const binds = { username };
@@ -251,7 +249,6 @@ async function userAlterModel(username, name, role, cpf) {
         fieldsToUpdate.push('ROLE = :role');
         binds.role = role;
     }
-
 
     if (cpf !== undefined) {
         fieldsToUpdate.push('NR_CPF = :cpf');
@@ -269,7 +266,6 @@ async function userAlterModel(username, name, role, cpf) {
         WHERE CD_USUARIO = :username
     `;
 
-
     try {
         const userAltered = await connection.execute(sql, binds, { autoCommit: true });
         return { message: userAltered };
@@ -279,8 +275,8 @@ async function userAlterModel(username, name, role, cpf) {
     }
 };
 
-async function validateEmployee(codFunc) {
-    const connection = await getConnection();
+export async function validateEmployee(codFunc) {
+    const connection = await dbConnection.getConnection();
 
     const sql = `
         select
@@ -317,15 +313,4 @@ async function validateEmployee(codFunc) {
             msg: err
         }
     }
-}
-
-export default {
-    newUser,
-    allUsers,
-    alterPassword,
-    inactivateUser,
-    userAlterModel,
-    verifyEmployee,
-    verifyUser,
-    validateEmployee
 }

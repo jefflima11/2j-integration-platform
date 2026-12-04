@@ -1,46 +1,44 @@
-import getConnection from '../database/connection.js';
+import * as dbConnection from '../database/connection.js';
 import { importCache } from '../cache/importCache.js';
 import oracledb from 'oracledb';
-import billingProceduresQueries from '../queries/billingProceduresQuerie.js';
+import * as billingQueries from '../queries/billingProceduresQuerie.js';
 
 async function unconfiguredProcedures() {
-    const connection = await getConnection();
+    const conn = await dbConnection.getConnection();
 
     try {
-        const verifyImpBra = await connection.execute(billingProceduresQueries.verifyImpBra, [], { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        const verifyImpBra = await conn.execute(billingQueries.verifyImpBra, [], { outFormat: oracledb.OUT_FORMAT_OBJECT });
         console.log("  # Retornando verificacao da imp_bra")
         return verifyImpBra;
     } finally {
-        await connection.close();
+        await conn.close();
     }
 };
 
 async function unconfiguredProceduresSimpro() {
-    const connection = await getConnection();
+    const conn = await dbConnection.getConnection();
 
     try {
-        const { rows: verifyImpSimpro } = await connection.execute(
-            billingProceduresQueries.verifyImpSimpro,
+        const { rows: verifyImpSimpro } = await conn.execute(
+            billingQueries.verifyImpSimpro,
             [],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
         return verifyImpSimpro;
     } finally {
-        await connection.close();
+        await conn.close();
     };
 }
 
-async function validProcedures(preValidValues) {
-    const connection = await getConnection();
+export async function validProcedures(preValidValues) {
+    const conn = await dbConnection.getConnection();
 
     try {
         // Limpa a tabela de de-para antes de inserir novos dados
         console.log("  # Limpeza da tabela de importacao")
-        await connection.execute('DELETE FROM dbahums.de_para_hums', [], { autoCommit: true });
+        await conn.execute('DELETE FROM dbahums.de_para_hums', [], { autoCommit: true });
 
-        // console.log("passou aqui")
-        // return
         // Prepara os dados em formato de array de objetos
         const bindDefs = preValidValues.map(item => ({
             tiss: item.tiss,
@@ -49,8 +47,8 @@ async function validProcedures(preValidValues) {
         }));
 
         // Executa todas as inserções de uma só vez
-        await connection.executeMany(
-            billingProceduresQueries.insertImport,
+        await conn.executeMany(
+            billingQueries.insertImport,
             bindDefs,
             { autoCommit: true }
         );
@@ -65,21 +63,21 @@ async function validProcedures(preValidValues) {
     } catch (err) {
         return err;
     } finally {
-        await connection.close();
+        await conn.close();
     }
 
 
 };
 
-async function importProcedures(preValidValues) {
-    const connection = await getConnection();
+export async function importProcedures(preValidValues) {
+    const conn = await dbConnection.getConnection();
 
-    await connection.execute('DELETE FROM dbahums.de_para_hums', [], { autoCommit: true });
+    await conn.execute('DELETE FROM dbahums.de_para_hums', [], { autoCommit: true });
     console.log("limpeza da tabela de importacao")
 
     try {
-        const result = await connection.executeMany(
-            insertFromToQuerie,
+        const result = await conn.executeMany(
+            billingQueries.insertImport,
             preValidValues,
             {
                 autoCommit: false,
@@ -98,7 +96,7 @@ async function importProcedures(preValidValues) {
                 }
             }
         );
-        await connection.commit();
+        await conn.commit();
 
         console.log("Insercao na tabela de importacao realizada!");
 
@@ -109,12 +107,12 @@ async function importProcedures(preValidValues) {
     } catch (err) {
         return err;
     } finally {
-        await connection.close();
+        await conn.close();
     };
 };
 
-async function confirmProcedures(competencia) {
-    const connection = await getConnection();
+export async function confirmProcedures(competencia) {
+    const conn = await dbConnection.getConnection();
 
     let data = new Date(competencia);
 
@@ -129,8 +127,8 @@ async function confirmProcedures(competencia) {
             codeTable = 50;
         };
 
-        const { rows: verifyValid } = await connection.execute(
-            billingProceduresQueries.verifyValidQuerie,
+        const { rows: verifyValid } = await conn.execute(
+            billingQueries.verifyValid,
             {
                 tab_fat: codeTable,
                 data
@@ -146,40 +144,40 @@ async function confirmProcedures(competencia) {
                 msg: 'ja existe atualizacao com a competencia atual'
             };
         };
-
         let confirmProcedures;
         if (codeTable === 1) {
-            confirmProcedures = await connection.execute(
-                billingProceduresQueries.consultConfirmMed,
+            confirmProcedures = await conn.execute(
+                billingQueries.consultConfirmMed,
                 [],
                 { outFormat: oracledb.OUT_FORMAT_OBJECT }
             );
         } else {
-            confirmProcedures = await connection.execute(
-                billingProceduresQueries.consultConfirmMat,
+            confirmProcedures = await conn.execute(
+                billingQueries.consultConfirmMat,
                 [],
                 { outFormat: oracledb.OUT_FORMAT_OBJECT }
             );
         }
-
-
+        
+        
         if (confirmProcedures.length === 0) {
             return {
                 code: 409,
                 msg: 'Não existe importação a ser confirmada.'
             };
         };
-
+        
         if (confirmProcedures.rows.length === 0) {
             return {
                 code: 201,
                 msg: 'Sem dados para confirmar, por favor importe o arquivo de atualização'
             }
         }
+        // return
 
         // Inserção dos valores na tabela de improtação
-        let proceduresToUpdate = await connection.executeMany(
-            billingProceduresQueries.confirmProcedures,
+        let proceduresToUpdate = await conn.executeMany(
+            billingQueries.confirmProcedures,
             confirmProcedures.rows.map(item => ({
                 pro_fat: item.CD_PRO_FAT,
                 new_value: item.NEW_VALUE,
@@ -190,7 +188,7 @@ async function confirmProcedures(competencia) {
         );
 
         // Limpa tabela de importação
-        await connection.execute('delete from dbahums.de_para_hums', [], { autoCommit: true });
+        await conn.execute('delete from dbahums.de_para_hums', [], { autoCommit: true });
 
         return {
             code: 200,
@@ -200,14 +198,14 @@ async function confirmProcedures(competencia) {
         };
 
     } finally {
-        await connection.close();
+        await conn.close();
     }
 };
 
-async function deleteCompetence() {
-    const connection = await getConnection();
+export async function deleteCompetence() {
+    const conn = await dbConnection.getConnection();
 
-    const { rows: verifyLastCompetence } = await connection.execute(`
+    const { rows: verifyLastCompetence } = await conn.execute(`
             select
                 1
             from 
@@ -232,7 +230,7 @@ async function deleteCompetence() {
 
     try {
         // 
-        await connection.execute(`
+        await conn.execute(`
                 delete
                 from 
                     dbamv.val_pro 
@@ -259,14 +257,14 @@ async function deleteCompetence() {
         };
 
     } finally {
-        await connection.close();
+        await conn.close();
     }
 }
 
-async function deleteCompetenceId(idTable) {
-    const connection = await getConnection();
+export async function deleteCompetenceId(idTable) {
+    const conn = await dbConnection.getConnection();
 
-    const { rows: verifyLastCompetence } = await connection.execute(`
+    const { rows: verifyLastCompetence } = await conn.execute(`
         select
             1
         from
@@ -289,7 +287,7 @@ async function deleteCompetenceId(idTable) {
 
     try {
 
-        const r = await connection.execute(`
+        const r = await conn.execute(`
                 delete
                 from 
                     dbamv.val_pro 
@@ -324,8 +322,8 @@ async function deleteCompetenceId(idTable) {
 
 };
 
-async function deleteCompetenceIdComp(comp) {
-    const connection = await getConnection();
+export async function deleteCompetenceIdComp(comp) {
+    const conn = await dbConnection.getConnection();
 
     try {
         const data = new Date(comp.competencia);
@@ -342,7 +340,7 @@ async function deleteCompetenceIdComp(comp) {
                 and cd_tab_fat = :codTable
             `;
 
-        const result = await connection.execute(
+        const result = await conn.execute(
             sql,
             { data, codTable },
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
@@ -369,7 +367,7 @@ async function deleteCompetenceIdComp(comp) {
                 and cd_tab_fat = :codTable
         `;
 
-        const r = await connection.execute(
+        const r = await conn.execute(
             sqlDelete,
             {
                 data,
@@ -391,8 +389,8 @@ async function deleteCompetenceIdComp(comp) {
 
 }
 
-async function getCompetenceAnalModel(idTable, comp) {
-    const connection = await getConnection();
+export async function getCompetenceAnalModel(idTable, comp) {
+    const conn = await dbConnection.getConnection();
 
     let sql = `
         select
@@ -420,7 +418,7 @@ async function getCompetenceAnalModel(idTable, comp) {
 
 
     try {
-        const r = await connection.execute(
+        const r = await conn.execute(
             sql,
             binds,
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
@@ -445,8 +443,8 @@ async function getCompetenceAnalModel(idTable, comp) {
     };
 };
 
-async function getCompetenceSyntModel(idTable, comp) {
-    const connection = await getConnection();
+export async function getCompetenceSyntModel(idTable, comp) {
+    const conn = await dbConnection.getConnection();
 
     let sql = `
         select
@@ -490,7 +488,7 @@ async function getCompetenceSyntModel(idTable, comp) {
 
     // console.log(sql + `${binds.idTable}`)
     try {
-        const r = await connection.execute(
+        const r = await conn.execute(
             sql,
             binds,
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
@@ -506,17 +504,4 @@ async function getCompetenceSyntModel(idTable, comp) {
             msg: err
         }
     }
-}
-
-export default {
-    unconfiguredProcedures,
-    unconfiguredProceduresSimpro,
-    validProcedures,
-    importProcedures,
-    confirmProcedures,
-    deleteCompetence,
-    deleteCompetenceId,
-    deleteCompetenceIdComp,
-    getCompetenceAnalModel,
-    getCompetenceSyntModel
 }

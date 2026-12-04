@@ -1,10 +1,9 @@
-
 import fs from 'fs';
 import { importCache } from '../cache/importCache.js';
 import ExcelJS from 'exceljs';
-import billingProcedureModel from '../models/billingProceduresModel.js'
+import * as billingModel from '../models/billingProceduresModel.js'
 
-async function importMateriais(filePath) {
+export async function importMateriais(filePath) {
     const workbookReader = new ExcelJS.stream.xlsx.WorkbookReader(filePath, {
         worksheets: 'emit',
         sharedStrings: 'cache',
@@ -78,7 +77,7 @@ async function importMateriais(filePath) {
         item.valor != 0 && item.simpro != 'N/A')
     );
 
-    const unconfiguredProcedures = await billingProcedureModel.importProcedures(preValidValues);
+    const unconfiguredProcedures = await billingModel.importProcedures(preValidValues);
 
     const dataAnalitics = ({
         "Totais: ": data.length,
@@ -98,16 +97,17 @@ async function importMateriais(filePath) {
     return dataAnalitics;
 };
 
-async function importMedicamentos() {
+export async function importMedicamentos() {
 
     try {
         const cache = importCache.get("planilha");
 
         let rawData
         console.log('')
-        console.log('##################################')
-        console.log('#    Processamento iniciado      #');
-        console.log('##################################')
+        console.log('##################################');
+        console.log('#     Processamento iniciado     #');
+        console.log('#     Tabela de medicamentos     #')
+        console.log('##################################');
         console.log('')
 
         try {
@@ -152,7 +152,7 @@ async function importMedicamentos() {
         const preValidValues = data.filter(item => (item.valor != 0 && item.brasindice != 'N/A'));
         console.log('')
         console.log('# Inserindo em tabela de importacao.');
-        const unconfiguredProcedures = await billingProcedureModel.validProcedures(preValidValues);
+        const unconfiguredProcedures = await billingModel.validProcedures(preValidValues);
         console.log('')
         console.log('# Dados filtrados com sucesso.');
         console.log('');
@@ -181,8 +181,3 @@ async function importMedicamentos() {
         return { processData: err };
     };
 };
-
-export default {
-    importMedicamentos,
-    importMateriais
-}

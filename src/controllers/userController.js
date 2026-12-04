@@ -1,6 +1,5 @@
 import bcrypt from 'bcryptjs';
-import userModel from '../models/userModel.js';
-
+import * as userModel from '../models/userModel.js';
 
 export async function newUser(req, res) {
     let { username, password, name, role, codFunc, cpf } = req.body;
@@ -75,7 +74,7 @@ export async function alterPassword(req, res) {
     const { username, newPassword } = req.body;
 
     try {
-        const alteredPassword = await alterPasswordModel(username, newPassword);
+        const alteredPassword = await userModel.alterPassword(username, newPassword);
         res.json(alteredPassword);
     } catch (err) {
         res.json(err);
@@ -86,7 +85,7 @@ export async function inactivateUser(req, res) {
     const { username } = req.params;
 
     try {
-        const inactivatedUser = await inactivateUserModel(username);
+        const inactivatedUser = await userModel.inactivateUser(username);
         res.status(200).json(inactivatedUser);
     } catch (err) {
         res.json(err);
@@ -102,17 +101,9 @@ export async function userAlter(req, res) {
     }
 
     try {
-        const alteredUser = await userAlterModel(username, name, role, cpf);
+        const alteredUser = await userModel.userAlter(username, name, role, cpf);
         res.json({ message: alteredUser });
     } catch (err) {
         res.json(err);
     }
-};
-
-export default {
-    newUser,
-    allUsers,
-    alterPassword,
-    inactivateUser,
-    userAlter
 };

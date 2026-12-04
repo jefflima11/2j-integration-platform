@@ -1,10 +1,10 @@
-import infsModel from '../models/informationsModel.js';
+import * as infosModel from '../models/informationsModel.js';
 
-async function infs(req, res) {
+export async function infs(req, res) {
     try {
-        const infs = await infsModel.allInfs();
+        const infos = await infosModel.allInfos();
         res.status(200).json({
-            empresa: infs,
+            empresa: infos,
             user_logged: req.user.user
         });
     } catch (error) {
@@ -14,7 +14,3 @@ async function infs(req, res) {
         });
     };
 };
-
-export default {
-    infs
-}

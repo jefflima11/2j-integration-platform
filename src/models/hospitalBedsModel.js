@@ -1,4 +1,4 @@
-import getConnection from '../database/connection.js';
+import * as dbConnection from '../database/connection.js';
 import oracledb from 'oracledb';
 import fs from 'fs/promises';
 import hospitalBedsQueries from '../queries/hospitalBedsQueries.js';

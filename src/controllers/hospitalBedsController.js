@@ -1,6 +1,6 @@
 import hospitalBedsModel from '../models/hospitalBedsModel.js';
 
-async function allHospitalBedsStatus(req, res) {
+export async function allHospitalBedsStatus(req, res) {
     try {
         const allStatus = await hospitalBedsModel.allHospitalBedsStatusModel();
         res.status(200).json(allStatus);
@@ -14,7 +14,7 @@ async function allHospitalBedsStatus(req, res) {
     }
 }
 
-async function hospitalBedsStatus(req, res) {
+export async function hospitalBedsStatus(req, res) {
     try {
         const status = await hospitalBedsModel.hospitalBedsStatusModel();
         res.status(200).json(status);
@@ -23,7 +23,7 @@ async function hospitalBedsStatus(req, res) {
     };
 };
 
-async function cleaningRequest(req, res) {
+export async function cleaningRequest(req, res) {
     try {
         const cleaningRequests = await hospitalBedsModel.cleaningRequestModel();
         res.status(200).json({ cleaningRequests });
@@ -32,7 +32,7 @@ async function cleaningRequest(req, res) {
     };
 };
 
-async function waitingConfirmation(req, res) {
+export async function waitingConfirmation(req, res) {
 
     try {
         const waitingConfirmations = await hospitalBedsModel.waitingConfirmationModel();
@@ -45,7 +45,7 @@ async function waitingConfirmation(req, res) {
     };
 };
 
-async function updateCleanRequest(req, res) {
+export async function updateCleanRequest(req, res) {
     const { request } = req.params;
     const { user } = req.user;
 
@@ -62,7 +62,7 @@ async function updateCleanRequest(req, res) {
     };
 };
 
-async function confirmCleanRequest(req, res) {
+export async function confirmCleanRequest(req, res) {
     const { request } = req.params;
 
     const { employee, observation } = req.body;
@@ -77,7 +77,7 @@ async function confirmCleanRequest(req, res) {
     };
 };
 
-async function refuseCleanRequest(req, res) {
+export async function refuseCleanRequest(req, res) {
     const { request } = req.params;
 
     try {
@@ -88,7 +88,7 @@ async function refuseCleanRequest(req, res) {
     };
 };
 
-async function checkListForm(req, res) {
+export async function checkListForm(req, res) {
 
     try {
         const { dados } = req.body;
@@ -111,7 +111,7 @@ async function checkListForm(req, res) {
     }
 }
 
-async function verifyCheckout(req, res) {
+export async function verifyCheckout(req, res) {
 
     try {
         const cdLeito = req.params;
@@ -137,16 +137,4 @@ async function verifyCheckout(req, res) {
             "Verify Checkout error: ": err.message
         });
     };
-}
-
-export default {
-    allHospitalBedsStatus,
-    hospitalBedsStatus,
-    cleaningRequest,
-    waitingConfirmation,
-    updateCleanRequest,
-    confirmCleanRequest,
-    refuseCleanRequest,
-    checkListForm,
-    verifyCheckout
 }

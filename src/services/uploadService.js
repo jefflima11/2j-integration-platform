@@ -3,7 +3,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import createFolders from '../utils/createTemporaryFolders.js'
 
-const storage = multer.diskStorage({
+export const storage = multer.diskStorage({
     destination: (req, file, cb) => {
         cb(null, path.join('./uploads'));
     },
@@ -12,7 +12,7 @@ const storage = multer.diskStorage({
     }
 });
 
-const uploadFile = multer({
+export const uploadFile = multer({
     storage: storage,
     fileFilter: function (req, file, cb) {
         if (file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || file.mimetype === 'application/vnd.ms-excel') {
@@ -23,7 +23,7 @@ const uploadFile = multer({
     }
 });
 
-const uploadSignature = multer({
+export const uploadSignature = multer({
     storage: storage,
     fileFilter: function (req, file, cb) {
         if (file.mimetype === 'image/jpeg' || file.mimetype === 'image/png') {
@@ -34,7 +34,7 @@ const uploadSignature = multer({
     }
 });
 
-async function cleanTemporaryFolders() {
+export async function cleanTemporaryFolders() {
 
     const { uploadsDir, tempDir } = await createFolders();
 
@@ -74,8 +74,3 @@ async function cleanTemporaryFolders() {
     }
 };
 
-export default {
-    uploadSignature,
-    uploadFile,
-    cleanTemporaryFolders
-}

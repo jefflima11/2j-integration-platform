@@ -2,7 +2,7 @@ import oracledb from 'oracledb';
 
 let pool = null;
 
-async function createPool(config) {
+export async function createPool(config) {
     if (pool) return pool;
 
     oracledb.initOracleClient({ libDir: config.dirDB });
@@ -29,7 +29,7 @@ function isPoolReady() {
     return !!pool;
 }
 
-async function getConnection() {
+export async function getConnection() {
     if (!pool) {
         throw new Error('Banco não configurado');
     }
@@ -37,9 +37,4 @@ async function getConnection() {
     const conn = await pool.getConnection();
     conn.callTimeout = 15000;
     return conn;
-}
-
-export default {
-    getConnection,
-    createPool
 }

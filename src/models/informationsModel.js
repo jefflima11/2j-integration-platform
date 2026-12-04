@@ -1,11 +1,11 @@
-import getConnection from '../database/connection.js';
-import infQueries from '../queries/informationsQueries.js';
+import * as dbConnection from '../database/connection.js';
+import * as infosQueries from '../queries/informationsQueries.js';
 
-async function allInfs() {
-    const connection = await getConnection();
+export async function allInfos() {
+    const connection = await dbConnection.getConnection();
 
     try {
-        const { rows: [[infs]] } = await connection.execute(infQueries.allInf);
+        const { rows: [[infs]] } = await connection.execute(infosQueries.allInfos);
         return infs;
     } catch (err) {
         return err;
@@ -13,7 +13,3 @@ async function allInfs() {
         await connection.close();
     };
 };
-
-export default {
-    allInfs
-}

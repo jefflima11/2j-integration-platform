@@ -2,10 +2,10 @@ import { importCache } from '../cache/importCache.js';
 import XLSX from 'xlsx';
 import fs from 'fs';
 import path from 'path';
-import billingProcedureModel from '../models/billingProceduresModel.js';
-import importServices from '../services/importServices.js'
+import * as billingModel from '../models/billingProceduresModel.js';
+import * as importServices from '../services/importServices.js'
 
-async function importFile(req, res, next) {
+export async function importFile(req, res, next) {
 
     try {
         const pathName = path.parse(req.file.originalname).name;
@@ -69,17 +69,17 @@ async function importFile(req, res, next) {
         }
     } catch (err) {
         res.status(501).json({
-            Local: "importFileController()",
+            Local: "importFile()",
             Erro: err.message
         });
     }
 }
 
-async function insertData(req, res) {
+export async function insertData(req, res) {
     let { competencia } = req.body;
 
     try {
-        const confirmProceduresResult = await billingProcedureModel.confirmProcedures(competencia);
+        const confirmProceduresResult = await billingModel.confirmProcedures(competencia);
 
         if (confirmProceduresResult.code === 200) {
             res.status(confirmProceduresResult.code).json({
@@ -101,11 +101,11 @@ async function insertData(req, res) {
     };
 };
 
-async function deleteCompetence(req, res) {
+export async function deleteCompetence(req, res) {
     // 
 };
 
-async function deleteLastCompetence(req, res) {
+export async function deleteLastCompetence(req, res) {
     try {
         const { idTable } = req.params;
 
@@ -115,12 +115,12 @@ async function deleteLastCompetence(req, res) {
         if ((!competencia || competencia === null) && idTable) {
             console.log('Competencia nao informada e o codigo de tabela sim')
 
-            competenceDeleted = await billingProcedureModel.deleteCompetenceId(idTable);
+            competenceDeleted = await billingModel.deleteCompetenceId(idTable);
 
         } else if ((competencia || competencia != null) && idTable) {
             console.log('Dois parametros informados');
 
-            competenceDeleted = await billingProcedureModel.deleteCompetenceIdComp({ idTable, competencia });
+            competenceDeleted = await billingModel.deleteCompetenceIdComp({ idTable, competencia });
 
         } else {
             console.log('Todas competencias excluidas')
@@ -132,7 +132,7 @@ async function deleteLastCompetence(req, res) {
     };
 };
 
-async function getCompetence(req, res, type) {
+export async function getCompetence(req, res, type) {
 
     const idTable = req.body.idTable;
 
@@ -147,21 +147,13 @@ async function getCompetence(req, res, type) {
 
         let r;
         if (type === 'A') {
-            r = await billingProcedureModel.getCompetenceAnalModel(idTable, comp);
+            r = await billingModel.getCompetenceAnalModel(idTable, comp);
         } else if (type === 'S') {
-            r = await billingProcedureModel.getCompetenceSyntModel(idTable, comp)
+            r = await billingModel.getCompetenceSyntModel(idTable, comp)
         }
 
         res.status(r.code).json(r.msg)
     } catch (err) {
         res.status(500).json(err)
     }
-}
-
-export default {
-    importFile,
-    insertData,
-    deleteCompetence,
-    deleteLastCompetence,
-    getCompetence
 }
