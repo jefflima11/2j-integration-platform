@@ -9,6 +9,7 @@ import billingProcedure from './billingProcedureRoutes.js';
 import configuration from './configurationRoutes.js';
 import satisfactionSurvey from './satisfactionSurveyRoutes.js';
 import checkList from './checkListRoutes.js'
+import supplierEvaluation from './supplier-evaluation.js'
 
 const router = Router();
 
@@ -29,5 +30,7 @@ router.use('/satisfaction-survey', authMiddleware, satisfactionSurvey);
 router.use('/billing-procedure', authMiddleware, billingProcedure);
 
 router.use('/check-list', authMiddleware, checkList);
+
+router.use('/supplier-evaluation'/ authMiddleware, supplierEvaluation)
 
 export default router;
