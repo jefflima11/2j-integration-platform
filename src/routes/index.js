@@ -1,36 +1,33 @@
 import { Router } from 'express';
 import { authMiddleware } from "../middlewares/authMiddleware.js";
-import loginRoute from './loginRoutes.js';
+import login from './loginRoutes.js';
 import users from './userRoutes.js';
-import product from './productRoutes.js';
-import infos from './infosRoutes.js';
-import hospitalBedsRoute from './hospitalBedsRoutes.js';
-import employeesRoute from './employeeRoutes.js';
-// import procedurePricingUpdaterRoutes from './procedurePricingUpdaterRoutes.js';
-import configurationRoute from './configurationRoutes.js';
-import satisfactionSurveyRoute from './satisfactionSurveyRoutes.js';
-import checkListRoute from './checkListRoutes.js'
+import informations from './informationsRoutes.js';
+import hospitalBeds from './hospitalBedsRoutes.js';
+import employees from './employeeRoutes.js';
+import billingProcedure from './billingProcedureRoutes.js';
+import configuration from './configurationRoutes.js';
+import satisfactionSurvey from './satisfactionSurveyRoutes.js';
+import checkList from './checkListRoutes.js'
 
 const router = Router();
 
-router.use('/configuration', configurationRoute)
+router.use('/configuration', configuration)
 
-router.use('/inf', infos);
+router.use('/inf', informations);
 
-router.use('/login', loginRoute);
+router.use('/login', login);
 
 router.use('/users', authMiddleware, users);
 
-router.use('/products',authMiddleware, product);
+router.use('/hospital-beds', authMiddleware, hospitalBeds);
 
-router.use('/hospital-beds', authMiddleware, hospitalBedsRoute);
+router.use('/employees', authMiddleware, employees);
 
-router.use('/employees', authMiddleware, employeesRoute);
+router.use('/satisfaction-survey', authMiddleware, satisfactionSurvey);
 
-router.use('/satisfaction-survey', authMiddleware, satisfactionSurveyRoute);
+router.use('/billing-procedure', authMiddleware, billingProcedure);
 
-// router.use('/ppu', authMiddleware, procedurePricingUpdaterRoutes);
-
-router.use('/check-list', authMiddleware, checkListRoute);
+router.use('/check-list', authMiddleware, checkList);
 
 export default router;

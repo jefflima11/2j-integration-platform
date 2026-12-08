@@ -1,10 +1,10 @@
-import { patientInfo } from '../models/satisfactionSurveyModel.js';
+import * as satisfactionSurveyModel from '../models/satisfactionSurveyModel.js';
 
-export async function getPatientInfo(req, res) {
-    const { cdPatient } = req.params;
+export async function returnInfoPatients(req, res) {
+    const { atendimento } = req.params;
 
     try {
-        const info = await patientInfo(parseInt(cdPatient));
+        const info = await satisfactionSurveyModel.patInf(parseInt(atendimento));
 
         if (!info) {
             return res.status(404).json({ message: 'Paciente não encontrado' });
@@ -14,4 +14,19 @@ export async function getPatientInfo(req, res) {
     } catch (error) {
         res.status(500).json({ message: 'Erro ao retornar informações do paciente' });
     };
+}
+
+export async function returnDischargedPatients(req, res) {
+
+    try {
+        const r = await satisfactionSurveyModel.infoDiscPat();
+
+        res.status(r.code).json(
+            r.msg
+        )
+    } catch (err) {
+        res.status(500).json(
+            'Erro no controlador'
+        )
+    }
 }

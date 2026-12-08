@@ -1,4 +1,5 @@
 import oracledb from 'oracledb';
+
 let pool = null;
 
 export async function createPool(config) {
@@ -6,20 +7,25 @@ export async function createPool(config) {
 
     oracledb.initOracleClient({ libDir: config.dirDB });
 
-    pool = await oracledb.createPool({
-        user: config.userDB,
-        password: config.passwordDB,
-        connectString: config.connectDB,
-        poolMin: 1,
-        poolMax: 15,
-        poolIncrement: 2,
-        queueTimeout: 10000
-    });
+    try {
+        pool = await oracledb.createPool({
+            user: config.userDB,
+            password: config.passwordDB,
+            connectString: config.connectDB,
+            poolMin: 1,
+            poolMax: 15,
+            poolIncrement: 2,
+            queueTimeout: 10000
+        });
+        return pool;
+    } catch (err) {
+        console.log(err)
+    }
+    console.log('tgst')
 
-    return pool;
 }
 
-export function isPoolReady() {
+function isPoolReady() {
     return !!pool;
 }
 

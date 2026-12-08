@@ -1,46 +1,26 @@
-import { getConnection } from "../database/connection.js";
-import { verifySequence, createSequence, verifyExistTablePadPro, createTablePadPro } from '../queries/tablesQueries.js'
+import oracledb from 'oracledb';
+import * as dbConnection from "../database/connection.js";
+import * as tablesQueries from '../queries/tablesQueries.js'
 
-export async function verifica_tabelas() {
-    const connection = await getConnection();
+export async function verifyTables() {
+    const con = await dbConnection.getConnection();
 
-    try {
-        const seq = await connection.execute(verifySequence);
+    const r = await con.execute(
+        tablesQueries.verifyViewTables,
+        {},
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
-        if (!seq || seq.rows.length === 0) {
-            try {
-                await connection.execute(createSequence,[], { autoCommit: true });
-    
-                console.log("Sequencia de padronização de produtos criada com sucesso.");
-            } catch(createError) {
-                console.error("Erro ao criar sequencia':", createError);
-            }
-
-        }
-
-    } catch(error) {
-        if(error.code === 'ORA-02289') { 
-        } else {
-            console.error(error.message);
-        }
-
+    if (r.errorNum === 942) {
+        await con.execute()
     }
 
-    try {
-        const result = await connection.execute(verifyExistTablePadPro);
+};
 
-        if(!result) {
-            console.log("Tabela de padronização criada com sucesso.");
-        }
+// async function createTables() {
+//     try {
 
-    } catch(error) {
-        if(error.code === 'ORA-00942') { 
-            try {
-                await connection.execute(createTablePadPro,[], { autoCommit: true });
-                    console.log("Tabela de padronização criada com sucesso.");
-            } catch(createError) {
-                console.error("Erro ao criar tabela de padronização:", createError);
-            }  
-        }
-    } 
-}
+//     } catch (err) {
+
+//     }
+// };

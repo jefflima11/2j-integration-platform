@@ -1,10 +1,10 @@
 import jwt from 'jsonwebtoken';
-import bcrypt from 'bcrypt';
-import { getConnection } from '../database/connection.js';
-import { loginQuerie } from '../queries/loginQuerie.js';
+import bcrypt from 'bcryptjs';
+import * as dbConnection from '../database/connection.js';
+import * as loginQueries from '../queries/loginQueries.js';
 import { getDbConfig } from '../database/configuration.js'
 
-export async function loginModel(username, password) {
+export async function login(username, password) {
     const config = getDbConfig();
     if (!config) {
         throw new Error('Banco não configurado');
@@ -14,12 +14,15 @@ export async function loginModel(username, password) {
         throw new Error('Usuário e senha são obrigatórios');
     }
 
-    let connection;
+    let con;
 
     try {
-        connection = await getConnection();
+        con = await dbConnection.getConnection();
 
-        const user = await connection.execute(loginQuerie, { username });
+        const user = await con.execute(
+            loginQueries.login,
+            { username }
+        );
 
         if (user.rows.length === 0) {
             throw new Error('Usuário não encontrado');
@@ -41,8 +44,8 @@ export async function loginModel(username, password) {
         return { token, role };
 
     } finally {
-        if (connection) {
-            await connection.close();
+        if (con) {
+            await con.close();
         }
     }
 }

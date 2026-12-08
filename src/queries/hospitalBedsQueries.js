@@ -1,4 +1,4 @@
-export const allHospitalBedsStatusQuery = `
+export const allHospitalBedsStatus = `
     with leit as (
         select distinct
             a.cd_leito,
@@ -64,7 +64,8 @@ export const allHospitalBedsStatusQuery = `
             on l.cd_atendimento = co.cd_atendimento
 `;
 
-export const hospitalBedsStatusQuery = `Select 
+export const hospitalBedsStatus = `
+    Select 
                 ds_unid_int,
                 status,
                 Count(status) total
@@ -94,7 +95,8 @@ export const hospitalBedsStatusQuery = `Select
             status
 `;
 
-export const cleaningRequestQuery = `Select
+export const cleaningRequest = `
+    Select
                 ds_unid_int,
                 Case 
                     When dt_inicio_higieniza Is Null And dt_hr_ini_rouparia Is Null And dt_hr_ini_pos_higieniza Is Null Then 'PARA HIGIENIZACAO'
@@ -129,50 +131,59 @@ export const cleaningRequestQuery = `Select
                 And dt_hr_ini_pos_higieniza Is Null
 `;
 
-export const waitingConfirmationQuery = `Select
-                    ds_unid_int,
-                    Case 
-                        When dt_inicio_higieniza Is Null And dt_hr_ini_rouparia Is Null And dt_hr_ini_pos_higieniza Is Null Then 'PARA HIGIENIZACAO'
-                        When dt_inicio_higieniza Is Not Null And dt_hr_ini_rouparia Is Not Null And dt_hr_ini_pos_higieniza Is Null Then 'EM HIGIENIZACAO'
-                        When dt_inicio_higieniza Is Not Null And dt_hr_ini_rouparia Is Not Null And dt_hr_ini_pos_higieniza Is Not Null Then 'POS HIGIENIZACAO'
-                        Else 'N/A'
-                    End status,
-                    Case
-                        When Substr(l.ds_leito,1,3) = 'APT' then 'APARTAMENTO '||Substr(l.ds_leito,4)
-                        When Substr(l.ds_leito,1,3) = 'ENF' Then 'ENFERMARIA '||Substr(Substr(l.ds_leito,4),1,3)||' - '||Substr(l.ds_leito,7)
-                        When Substr(l.ds_leito,1,3) = 'UTI' Then 'U.T.I - LEITO '||Substr(l.ds_leito,5,2)
-                        Else
-                        ds_leito
-                    End ds_leito,
-                    cd_solic_limpeza,                
-                    dt_solic_limpeza,
-                    decode(sl.tp_solicitacao, 'C', 'Concorrente', 'A', 'Terminal', sl.tp_solicitacao) as tp_solicitacao,
-                    p.nm_paciente
-                    
-                From
-                    dbamv.solic_limpeza sl
-                    Inner Join dbamv.leito l On sl.cd_leito = l.cd_leito
-                    Inner Join dbamv.unid_int ui On l.cd_unid_int = ui.cd_unid_int
-                    Inner join dbamv.atendime a on sl.cd_atendimento = a.cd_atendimento
-                    Inner join dbamv.paciente p on a.cd_paciente = p.cd_paciente
-                Where
-                    sn_realizado = 'N'
-                    And sn_lib_limpeza_auto = 'N'
-                    And dt_cancelamento Is Null
-                    And dt_hr_ini_pos_higieniza Is not Null
+export const waitingConfirmation = `
+      Select
+  ds_unid_int,
+  Case
+      When dt_inicio_higieniza Is Null And dt_hr_ini_rouparia Is Null And dt_hr_ini_pos_higieniza Is Null Then 'PARA HIGIENIZACAO'
+      When dt_inicio_higieniza Is Not Null And dt_hr_ini_rouparia Is Not Null And dt_hr_ini_pos_higieniza Is Null Then 'EM HIGIENIZACAO'
+      When dt_inicio_higieniza Is Not Null And dt_hr_ini_rouparia Is Not Null And dt_hr_ini_pos_higieniza Is Not Null Then 'POS HIGIENIZACAO'
+      Else 'N/A'
+  End status,
+  Case
+      When Substr(l.ds_leito,1,3) = 'APT' then 'APARTAMENTO '||Substr(l.ds_leito,4)
+      When Substr(l.ds_leito,1,3) = 'ENF' Then 'ENFERMARIA '||Substr(Substr(l.ds_leito,4),1,3)||' - '||Substr(l.ds_leito,7)
+      When Substr(l.ds_leito,1,3) = 'UTI' Then 'U.T.I - LEITO '||Substr(l.ds_leito,5,2)
+      Else
+      ds_leito
+  End ds_leito,
+  cd_solic_limpeza,
+  dt_solic_limpeza,
+  decode(sl.tp_solicitacao, 'C', 'Concorrente', 'A', 'Alta - Terminal', 'T', 'Transferencia - Terminal', sl.tp_solicitacao) as tp_solicitacao,
+  p.nm_paciente,
+  upper(u.cd_usuario) usuario
+
+From
+  dbamv.solic_limpeza sl
+  Inner Join dbamv.leito l On sl.cd_leito = l.cd_leito
+  Inner Join dbamv.unid_int ui On l.cd_unid_int = ui.cd_unid_int
+  Inner join dbamv.atendime a on sl.cd_atendimento = a.cd_atendimento
+  Inner join dbamv.paciente p on a.cd_paciente = p.cd_paciente
+  left join dbamv.funcionario f on sl.cd_func = f.cd_func
+  left join dbahums.users u on upper(f.nm_func) = upper(u.nm_usuario)
+Where
+  sn_realizado = 'N'
+  And sn_lib_limpeza_auto = 'N'
+  And dt_cancelamento Is Null
+  And dt_hr_ini_pos_higieniza Is not Null
 `;
 
-export const startCleaningQuery = `UPDATE dbamv.solic_limpeza
-                SET DT_INICIO_HIGIENIZA = sysdate,
-                    HR_INICIO_HIGIENIZA = sysdate,
-                    DT_HR_FIM_AG_HIGIENIZA = sysdate,
-                    DT_HR_INI_ROUPARIA = sysdate,
-                    DT_HR_FIM_ROUPARIA = sysdate
-                WHERE
-                    cd_solic_limpeza = :request
-`; 
+export const startCleaning = `
+    UPDATE 
+        dbamv.solic_limpeza
+    SET 
+        CD_FUNC = :func,
+        DT_INICIO_HIGIENIZA = sysdate,
+        HR_INICIO_HIGIENIZA = sysdate,
+        DT_HR_FIM_AG_HIGIENIZA = sysdate,
+        DT_HR_INI_ROUPARIA = sysdate,
+        DT_HR_FIM_ROUPARIA = sysdate
+    WHERE
+        cd_solic_limpeza = :request
+`;
 
-export const verifyRequestQuery = `Select 
+export const verifyRequest = `
+    Select 
                 dt_inicio_higieniza,
                 dt_hr_ini_rouparia,
                 dt_hr_ini_pos_higieniza
@@ -182,7 +193,8 @@ export const verifyRequestQuery = `Select
                 cd_solic_limpeza = :request
 `;
 
-export const updateAfterCleaningQuery = `UPDATE 
+export const updateAfterCleaning = `
+    UPDATE 
                     dbamv.solic_limpeza
                 SET DT_HR_FIM_HIGIENIZA = sysdate,
                     DT_HR_INI_POS_HIGIENIZA = sysdate
@@ -190,7 +202,8 @@ export const updateAfterCleaningQuery = `UPDATE
                     cd_solic_limpeza = :request
 `;
 
-export const requestCompleteQuery = `SELECT 
+export const requestComplete = `
+    SELECT 
                     sn_realizado 
                 FROM 
                     dbamv.solic_limpeza 
@@ -198,17 +211,19 @@ export const requestCompleteQuery = `SELECT
                     cd_solic_limpeza = :request
 `;
 
-export const checkEmployeeQuery = `SELECT 
+export const checkEmployee = `
+    SELECT 
                     1
                 FROM
                     dbamv.funcionario f
                     Inner join dbamv.func_espec fe on f.cd_func = fe.cd_func
                 WHERE
                     f.cd_func = :employee
-                    and fe.cd_espec = 40
+                    and fe.cd_espec = 38
 `;
 
-export const confirmationRequestQuery = `UPDATE 
+export const confirmationRequest = `
+    UPDATE 
                     dbamv.solic_limpeza
                 SET 
                     DT_REALIZADO = sysdate,
@@ -221,7 +236,8 @@ export const confirmationRequestQuery = `UPDATE
                     cd_solic_limpeza = :request
 `;
 
-export const refuseCleanRequestQuery = `UPDATE 
+export const refuseCleanRequest = `
+    UPDATE 
                     dbamv.solic_limpeza
                 SET DT_INICIO_HIGIENIZA = null,
                     HR_INICIO_HIGIENIZA = null,
@@ -235,7 +251,7 @@ export const refuseCleanRequestQuery = `UPDATE
                     cd_solic_limpeza = :request
 `;
 
-export const checkListFormQuery = `
+export const checkListForm = `
     begin
         dbahums.sp_insert_check_list_2j_hums(
             :solicLimp,
@@ -253,7 +269,19 @@ export const checkListFormQuery = `
             :telefone, 
             :observacao,
             :cd_atendimento,
-            :signature
+            :signature,
+            :cadeira,
+            :controle_tv,
+            :controle_ar,
+            :carrinho_refeicao,
+            :frigobar,
+            :suporte_soro,
+            :pertences_pessoais,
+            :ds_pertences
         );
     end;
+`;
+
+export const verifyCheckout = `
+    select * from dbahums.vw_checkin_2j_hums where cd_leito = :cdLeito
 `;

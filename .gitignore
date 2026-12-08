@@ -89,7 +89,12 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-dist
+dist/dev/*
+!dist/dev/2j-system-api-service-dev.xml
+dist/sml/*
+!dist/sml/2j-system-api-service-sml.xml
+dist/prd/*
+!dist/prd/2j-system-api-service-prd.xml
 
 # Gatsby files
 .cache/
@@ -142,3 +147,12 @@ dist
 postman/environments/*.json
 postman/globals/
 src/uploads/*
+
+installers/dev/Output
+installers/prd/Output
+installers/sml/Output
+
+temp
+uploads
+
+setup

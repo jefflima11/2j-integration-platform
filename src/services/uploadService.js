@@ -1,21 +1,21 @@
 import multer from 'multer';
 import fs from 'fs/promises';
 import path from 'path';
+import createFolders from '../utils/createTemporaryFolders.js'
 
-const storage = multer.diskStorage({
+export const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, './src/uploads/');
+        cb(null, path.join('./uploads'));
     },
     filename: (req, file, cb) => {
         cb(null, file.originalname);
     }
 });
 
-const upload = multer({ 
+export const uploadFile = multer({
     storage: storage,
-    fileFilter: function(req, file, cb) {
-        if (file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
-            file.mimetype === 'application/vnd.ms-excel') {
+    fileFilter: function (req, file, cb) {
+        if (file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || file.mimetype === 'application/vnd.ms-excel') {
             cb(null, true);
         } else {
             cb(new Error('Only Excel files are allowed!'), false);
@@ -23,9 +23,9 @@ const upload = multer({
     }
 });
 
-const uploadSignature = multer({
+export const uploadSignature = multer({
     storage: storage,
-    fileFilter: function(req, file, cb) {
+    fileFilter: function (req, file, cb) {
         if (file.mimetype === 'image/jpeg' || file.mimetype === 'image/png') {
             cb(null, true);
         } else {
@@ -34,13 +34,9 @@ const uploadSignature = multer({
     }
 });
 
-async function start() {
-    const uploadsDir = path.resolve('./src/uploads/');
-    const tempDir = path.resolve('./src/temp');
+export async function cleanTemporaryFolders() {
 
-    await fs.mkdir(uploadsDir, { recursive: true });
-
-    await fs.mkdir(tempDir, { recursive: true });
+    const { uploadsDir, tempDir } = await createFolders();
 
     try {
 
@@ -56,10 +52,25 @@ async function start() {
             }
         }
 
-        console.log(`Limpeza de arquivos temporarios concluída.`);
     } catch (err) {
-        console.error(`Erro ao limpar arquivos temporarios: ${err.message}`);
-    }
-}
+        console.log({ uploadsDir: err });
+    };
 
-export { upload, uploadSignature, start };
+    try {
+        const entries = await fs.readdir(tempDir, { withFileTypes: true });
+
+        for (const entry of entries) {
+            const fullPath = path.join(tempDir, entry.name);
+
+            if (entry.isDirectory()) {
+                await fs.rm(fullPath, { recursive: true, force: true });
+            } else {
+                await fs.unlink(fullPath);
+            }
+        }
+
+    } catch (err) {
+        console.log({ tempDir: err });
+    }
+};
+

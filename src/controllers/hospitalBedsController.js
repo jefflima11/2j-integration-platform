@@ -1,12 +1,12 @@
-import { hospitalBedsStatusModel, cleaningRequestModel, waitingConfirmationModel, updateCleanRequestModel, confirmCleanRequestModel, refuseCleanRequestModel, allHospitalBedsStatusModel, checkListFormModel } from '../models/hospitalBedsModel.js';
+import * as bedsModel from '../models/hospitalBedsModel.js';
 
-export async function allHospitalBedsStatusController(req, res) {
+export async function allHospitalBedsStatus(req, res) {
     try {
-        const allStatus = await allHospitalBedsStatusModel();
+        const allStatus = await bedsModel.allHospitalBedsStatus();
         res.status(200).json(allStatus);
     } catch (error) {
         res.status(500).json(
-            { 
+            {
                 message: 'Internal server Error',
                 local: 'allHospitalBedsStatusController'
             }
@@ -14,44 +14,43 @@ export async function allHospitalBedsStatusController(req, res) {
     }
 }
 
-export async function hospitalBedsStatusController(req, res) {
+export async function hospitalBedsStatus(req, res) {
     try {
-        const status = await hospitalBedsStatusModel();
+        const status = await bedsModel.hospitalBedsStatus();
         res.status(200).json(status);
     } catch (error) {
         res.status(500).json({ message: 'Internal Server Error' });
     };
 };
 
-export async function cleaningRequestController(req, res) {
+export async function cleaningRequest(req, res) {
     try {
-        const cleaningRequests = await cleaningRequestModel();
+        const cleaningRequests = await bedsModel.cleaningRequest();
         res.status(200).json({ cleaningRequests });
     } catch (error) {
         res.status(500).json({ message: 'Internal Server Error' });
     };
 };
 
-export async function waitingConfirmationController(req, res) {
+export async function waitingConfirmation(req, res) {
+
     try {
-        const waitingConfirmations = await waitingConfirmationModel();
+        const waitingConfirmations = await bedsModel.waitingConfirmation();
         if (!waitingConfirmations) {
             res.status(200).json({ message: 'Não há solicitações aguardando confirmação' });
-        }
-        
-        res.status(200).json({ waitingConfirmations });
-        
-
+        };
+        res.status(200).json({ waitingConfirmations, user_logged: req.user.user });
     } catch (error) {
-        res.status(500).json({ message: 'Internal Server Error' });
+        res.status(500).json({ message: 'Erro ao buscar solicitações em pós-higienização' });
     };
 };
 
-export async function updateCleanRequestController(req, res) {
+export async function updateCleanRequest(req, res) {
     const { request } = req.params;
+    const { user } = req.user;
 
     try {
-        const updateCleaningRequest = await updateCleanRequestModel(request);
+        const updateCleaningRequest = await bedsModel.updateCleanRequest(request, user);
 
         if (updateCleaningRequest === 'Solicitação não encontrada') {
             return res.status(404).json({ message: updateCleaningRequest });
@@ -63,49 +62,79 @@ export async function updateCleanRequestController(req, res) {
     };
 };
 
-export async function confirmCleanRequestController(req, res) {
+export async function confirmCleanRequest(req, res) {
     const { request } = req.params;
 
     const { employee, observation } = req.body;
 
+    const { user } = req.user;
+
     try {
-        const confirmCleaningRequest = await confirmCleanRequestModel(request, employee, observation);
+        const confirmCleaningRequest = await bedsModel.confirmCleanRequest(request, employee, observation, user);
         res.status(200).json({ confirmCleaningRequest });
     } catch (err) {
         res.status(500).json({ message: 'Internal Server Error' });
     };
 };
 
-export async function refuseCleanRequestController(req, res) {
+export async function refuseCleanRequest(req, res) {
     const { request } = req.params;
 
     try {
-        const refuseCleaningRequest = await refuseCleanRequestModel(request);
+        const refuseCleaningRequest = await bedsModel.refuseCleanRequest(request);
         res.status(200).json({ refuseCleaningRequest });
     } catch (err) {
         res.status(500).json({ message: 'Internal Server Error' });
     };
 };
 
-export async function checkListFormController(req, res) {
-    
+export async function checkListForm(req, res) {
+
     try {
-       const { dados } = req.body;
+        const { dados } = req.body;
 
         if (!dados) {
-        return res.status(400).json({
-            message: "dados não enviados"
-        });
+            return res.status(400).json({
+                message: "dados não enviados"
+            });
         }
 
         const parsed = JSON.parse(dados);
 
-        const result = await checkListFormModel(parsed, req.file);
+        const result = await bedsModel.checkListForm(parsed, req.file);
 
         return res.status(200).json(result);
-    } catch  (err) {
+    } catch (err) {
         res.status(500).json({
             message: err.message
         });
     }
+}
+
+export async function verifyCheckout(req, res) {
+
+    try {
+        const cdLeito = req.params;
+
+        if (!cdLeito) {
+            return res.status(400).json({
+                message: "Leito não informado"
+            });
+        }
+
+        const result = await bedsModel.verifyCheckout(cdLeito);
+
+        if (result.code === 501) {
+            return res.status(501).json({
+                message: result.message
+            });
+        } else {
+            return res.status(200).json(result);
+        }
+
+    } catch (err) {
+        res.status(500).json({
+            "Verify Checkout error: ": err.message
+        });
+    };
 }
