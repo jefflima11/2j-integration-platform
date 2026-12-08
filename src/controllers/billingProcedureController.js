@@ -1,7 +1,7 @@
-import { importCache } from '../cache/importCache.js';
 import XLSX from 'xlsx';
 import fs from 'fs';
 import path from 'path';
+import * as importCache from '../cache/importCache.js';
 import * as billingModel from '../models/billingProceduresModel.js';
 import * as importServices from '../services/importServices.js'
 
@@ -60,7 +60,7 @@ export async function importFile(req, res, next) {
         } else {
             total = await importServices.importMateriais(filePath);
 
-            return res.status(409).json({
+            return res.status(200).json({
                 message: "Arquivo carregador e processado com sucesso!",
                 dataFile: req.file.originalname,
                 "return": total

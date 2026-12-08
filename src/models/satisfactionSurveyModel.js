@@ -1,5 +1,5 @@
-import * as dbConnection from '../database/connection.js';
 import oracledb from 'oracledb';
+import * as dbConnection from '../database/connection.js';
 import * as satisfactionQueries from '../queries/satisfactionSurveyQueries.js';
 
 export async function patInf(atendimento) {

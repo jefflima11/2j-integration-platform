@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import * as dbConnection from '../database/connection.js';
-import loginQueries from '../queries/loginQueries.js';
+import * as loginQueries from '../queries/loginQueries.js';
 import { getDbConfig } from '../database/configuration.js'
 
 export async function login(username, password) {

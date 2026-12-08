@@ -1,6 +1,6 @@
+import oracledb from 'oracledb';
 import * as dbConnection from '../database/connection.js';
 import * as employeeQueries from '../queries/employeeQueries.js';
-import oracledb from 'oracledb';
 
 export async function allEmployees() {
     const connection = await dbConnection.getConnection();

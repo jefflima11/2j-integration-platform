@@ -1,14 +1,14 @@
-import * as dbConnection from '../database/connection.js';
 import oracledb from 'oracledb';
 import fs from 'fs/promises';
-import hospitalBedsQueries from '../queries/hospitalBedsQueries.js';
+import * as dbConnection from '../database/connection.js';
+import * as bedsQueries from '../queries/hospitalBedsQueries.js';
 
-async function allHospitalBedsStatus() {
-    const connection = await getConnection();
+export async function allHospitalBedsStatus() {
+    const connection = await dbConnection.getConnection();
 
     try {
         const { rows: allHospitalBedsStatus } = await connection.execute(
-            hospitalBedsQueries.allHospitalBedsStatus,
+            bedsQueries.allHospitalBedsStatus,
             [],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -20,12 +20,12 @@ async function allHospitalBedsStatus() {
     };
 };
 
-async function hospitalBedsStatus() {
-    const connection = await getConnection();
+export async function hospitalBedsStatus() {
+    const connection = await dbConnection.getConnection();
 
     try {
         const { rows: hospitalBedsStatus } = await connection.execute(
-            hospitalBedsQueries.hospitalBedsStatus,
+            bedsQueries.hospitalBedsStatus,
             [],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -37,12 +37,12 @@ async function hospitalBedsStatus() {
     };
 };
 
-async function cleaningRequest() {
-    const connection = await getConnection();
+export async function cleaningRequest() {
+    const connection = await dbConnection.getConnection();
 
     try {
         const { rows: cleaningRequests } = await connection.execute(
-            hospitalBedsQueries.cleaningRequest,
+            bedsQueries.cleaningRequest,
             [],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -54,12 +54,12 @@ async function cleaningRequest() {
     };
 };
 
-async function waitingConfirmation() {
-    const connection = await getConnection();
+export async function waitingConfirmation() {
+    const connection = await dbConnection.getConnection();
 
     try {
         const { rows: waitingConfirmations } = await connection.execute(
-            hospitalBedsQueries.waitingConfirmation,
+            bedsQueries.waitingConfirmation,
             [],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -71,11 +71,11 @@ async function waitingConfirmation() {
     };
 };
 
-async function updateCleanRequest(request, user) {
-    const connection = await getConnection();
+export async function updateCleanRequest(request, user) {
+    const connection = await dbConnection.getConnection();
     try {
         const { rows: [verifyRequest] } = await connection.execute(
-            hospitalBedsQueries.verifyRequest,
+            bedsQueries.verifyRequest,
             [request],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -110,7 +110,7 @@ async function updateCleanRequest(request, user) {
                 { outFormat: oracledb.OUT_FORMAT_OBJECT });
 
             const cleaningRequest = await connection.execute(
-                hospitalBedsQueries.startCleaning,
+                bedsQueries.startCleaning,
                 { request, func: employee.CD_FUNC },
                 { autoCommit: true }
             );
@@ -124,7 +124,7 @@ async function updateCleanRequest(request, user) {
             //ainda não implementado
         } else if (verifyRequest['DT_HR_INI_POS_HIGIENIZA'] === null) {
             const afterCleaning = await connection.execute(
-                hospitalBedsQueries.updateAfterCleaning,
+                bedsQueries.updateAfterCleaning,
                 [request],
                 { autoCommit: true }
             );
@@ -145,22 +145,18 @@ async function updateCleanRequest(request, user) {
     };
 };
 
-async function confirmCleanRequest(request, employee, observation, user) {
-
-    // if (!employee) {
-    //     return 'Funcionário é obrigatório para confirmar a solicitação';
-    // };
-
+export async function confirmCleanRequest(request, employee, observation, user) {
+    
     if (!observation) {
         observation = 'Sem observações';
     };
 
-    const connection = await getConnection();
+    const connection = await dbConnection.getConnection();
 
     try {
 
         const { rows: [verifyRequestComplete] } = await connection.execute(
-            hospitalBedsQueries.requestComplete,
+            bedsQueries.requestComplete,
             [request],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -192,7 +188,7 @@ async function confirmCleanRequest(request, employee, observation, user) {
                 { outFormat: oracledb.OUT_FORMAT_OBJECT });
 
             const { rows: [checkEmployee] } = await connection.execute(
-                hospitalBedsQueries.checkEmployee,
+                bedsQueries.checkEmployee,
                 [cdfunc.CD_FUNC],
                 { outFormat: oracledb.OUT_FORMAT_OBJECT }
             );
@@ -203,7 +199,7 @@ async function confirmCleanRequest(request, employee, observation, user) {
 
             try {
                 const confirmationRequest = await connection.execute(
-                    hospitalBedsQueries.confirmationRequest,
+                    bedsQueries.confirmationRequest,
                     [cdfunc.CD_FUNC, observation, request],
                     { autoCommit: true }
                 );
@@ -227,17 +223,17 @@ async function confirmCleanRequest(request, employee, observation, user) {
     };
 };
 
-async function refuseCleanRequest(request) {
-    const connection = await getConnection();
+export async function refuseCleanRequest(request) {
+    const connection = await dbConnection.getConnection();
 
     try {
-        const { rows: [verifyRequest] } = await connection.execute(verifyRequestQuery, [request], { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        const { rows: [verifyRequest] } = await connection.execute(bedsQueries.verifyRequest, [request], { outFormat: oracledb.OUT_FORMAT_OBJECT });
 
         if (!verifyRequest) {
             return 'Solicitação não encontrada';
         } else if (verifyRequest['DT_HR_INI_POS_HIGIENIZA'] !== null) {
             const { rowsAffected: refuseCleanRequest } = await connection.execute(
-                hospitalBedsQueries.refuseCleanRequest,
+                bedsQueries.refuseCleanRequest,
                 { request },
                 { autoCommit: true }
             );
@@ -255,18 +251,18 @@ async function refuseCleanRequest(request) {
     };
 };
 
-async function checkListForm(params, signature) {
+export async function checkListForm(params, signature) {
     let connection;
 
     const imageBuffer = await fs.readFile(signature.path);
 
     try {
-        connection = await getConnection();
+        connection = await dbConnection.getConnection();
 
         const cleanParams = { ...params };
 
         const result = await connection.execute(
-            hospitalBedsQueries.checkListForm,
+            bedsQueries.checkListForm,
             [
                 cleanParams.solicLimp,
                 cleanParams.tipo,
@@ -318,12 +314,12 @@ async function checkListForm(params, signature) {
     }
 }
 
-async function verifyCheckout(cdLeito) {
-    const connection = await getConnection();
+export async function verifyCheckout(cdLeito) {
+    const connection = await dbConnection.getConnection();
 
     try {
         const { rows: [verifyCheckout] } = await connection.execute(
-            hospitalBedsQueries.verifyCheckout,
+            bedsQueries.verifyCheckout,
             [cdLeito.cdLeito],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -340,16 +336,4 @@ async function verifyCheckout(cdLeito) {
             }
         }
     }
-}
-
-export default {
-    allHospitalBedsStatus,
-    hospitalBedsStatus,
-    cleaningRequest,
-    waitingConfirmation,
-    updateCleanRequest,
-    confirmCleanRequest,
-    refuseCleanRequest,
-    checkListForm,
-    verifyCheckout
 }

@@ -1,6 +1,6 @@
 import fs from 'fs';
-import { importCache } from '../cache/importCache.js';
 import ExcelJS from 'exceljs';
+import * as importCache from '../cache/importCache.js';
 import * as billingModel from '../models/billingProceduresModel.js'
 
 export async function importMateriais(filePath) {
@@ -22,6 +22,7 @@ export async function importMateriais(filePath) {
     console.log('##################################')
     console.log('')
 
+    console.log('# Alterando os dados brutos.');
     for await (const worksheetReader of workbookReader) {
         for await (const row of worksheetReader) {
 
@@ -67,25 +68,37 @@ export async function importMateriais(filePath) {
             })
 
         }
-    }
+    };
+    console.log("");
 
-    const zeroValues = data.filter(item => item.valor === 0);
+    console.log('# Filtrando valores zerados.');   
+    const unpriceProcedures = data.filter(item => item.valor === 0);
+    console.log("");
 
+    console.log('# Filtrando dados sem simpro.');
     const withoutSimpro = data.filter(item => item.valor === 'N/A');
+    console.log("");
 
-    const preValidValues = data.filter(item => (
+    console.log('# Filtrando dados validos.');
+    const validValues = data.filter(item => (
         item.valor != 0 && item.simpro != 'N/A')
     );
+    console.log("");
 
-    const unconfiguredProcedures = await billingModel.importProcedures(preValidValues);
+    console.log('# Filtrando procedimentos nao registrados.');
+    const unregistredProcedures = await billingModel.importProcedures(validValues);
+    console.log("");
+
+    console.log('# Inserindo em tabela de importacao.');
+    console.log("");
 
     const dataAnalitics = ({
-        "Totais: ": data.length,
-        "Zerados: ": zeroValues.length,
-        "Diferenca: ": data.length - zeroValues.length,
-        "Sem Brasindice: ": withoutSimpro.length,
-        "Valores Pré-Validos: ": preValidValues.length,
-        "Procedimentos sem configuracao: ": unconfiguredProcedures.length
+        "total: ": data.length,
+        "sem preco: ": unpriceProcedures.length,
+        "diferenca: ": data.length - unpriceProcedures.length,
+        "sem brasindice/simpro: ": withoutSimpro.length,
+        "valores validos: ": validValues.length,
+        "procedimentos sem configuracao: ": unregistredProcedures.length
     })
 
     console.log('')
@@ -95,6 +108,7 @@ export async function importMateriais(filePath) {
     console.log('');
 
     return dataAnalitics;
+
 };
 
 export async function importMedicamentos() {
@@ -142,40 +156,41 @@ export async function importMedicamentos() {
         });
         console.log("");
 
-        console.log('# Filtrando dados zerados.');
-        const valoresZero = data.filter(item => item.valor === 0);
+        console.log('# Filtrando valores zerados.');
+        const unpriceProcedures = data.filter(item => item.valor === 0);
         console.log('')
-        console.log('# Filtrando dados sem Brasindice.');
-        const semBrasindice = data.filter(item => item.brasindice === 'N/A');
+        
+        console.log('# Filtrando dados sem brasindice.');
+        const withoutBrasindice = data.filter(item => item.brasindice === 'N/A');
         console.log('')
-        console.log('# Filtrando dados válidos.');
-        const preValidValues = data.filter(item => (item.valor != 0 && item.brasindice != 'N/A'));
+
+        console.log('# Filtrando dados validos.');
+        const validValues = data.filter(item => (item.valor != 0 && item.brasindice != 'N/A'));
         console.log('')
+        
+        console.log('# Filtrando procedimentos nao registrados.');
+        const unregistredProcedures = await billingModel.validProcedures(validValues);
+        console.log('')
+
         console.log('# Inserindo em tabela de importacao.');
-        const unconfiguredProcedures = await billingModel.validProcedures(preValidValues);
-        console.log('')
-        console.log('# Dados filtrados com sucesso.');
-        console.log('');
-
-        console.log({
-            SemBrasindice: semBrasindice.length,
-            zerados: valoresZero.length,
-            semConfiguracao: unconfiguredProcedures.rows.length,
-            validos: preValidValues.length
+        console.log("");
+        
+        const dataAnalitics = ({
+            "total": data.length,
+            "sem preco": unpriceProcedures.length,
+            "diferenca": data.length - unpriceProcedures.length,
+            "sem brasindice/simpro:": withoutBrasindice.length,
+            "valores validos": validValues.length,
+            "procedimentos nao configurados": unregistredProcedures.length
         });
-
+        
         console.log('')
         console.log('##################################')
         console.log('#    Processamento finalizado    #');
         console.log('##################################')
         console.log('');
 
-        return ({
-            SemBrasindice: semBrasindice.length,
-            zerados: valoresZero.length,
-            semDePara: unconfiguredProcedures.rows.length,
-            validos: preValidValues.length
-        });
+        return dataAnalitics;
 
     } catch (err) {
         return { processData: err };

@@ -1,13 +1,17 @@
-import * as dbConnection from '../database/connection.js';
-import { importCache } from '../cache/importCache.js';
 import oracledb from 'oracledb';
+import * as importCache from '../cache/importCache.js';
+import * as dbConnection from '../database/connection.js';
 import * as billingQueries from '../queries/billingProceduresQuerie.js';
 
 async function unconfiguredProcedures() {
     const conn = await dbConnection.getConnection();
 
     try {
-        const verifyImpBra = await conn.execute(billingQueries.verifyImpBra, [], { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        const verifyImpBra = await conn.execute(
+            billingQueries.verifyImpBra, 
+            [], 
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
         console.log("  # Retornando verificacao da imp_bra")
         return verifyImpBra;
     } finally {
@@ -173,7 +177,6 @@ export async function confirmProcedures(competencia) {
                 msg: 'Sem dados para confirmar, por favor importe o arquivo de atualização'
             }
         }
-        // return
 
         // Inserção dos valores na tabela de improtação
         let proceduresToUpdate = await conn.executeMany(
@@ -486,7 +489,6 @@ export async function getCompetenceSyntModel(idTable, comp) {
         sql += groupBy;
     }
 
-    // console.log(sql + `${binds.idTable}`)
     try {
         const r = await conn.execute(
             sql,
