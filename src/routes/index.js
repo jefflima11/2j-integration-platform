@@ -31,6 +31,6 @@ router.use('/billing-procedure', authMiddleware, billingProcedure);
 
 router.use('/check-list', authMiddleware, checkList);
 
-router.use('/supplier-evaluation'/ authMiddleware, supplierEvaluation)
+router.use('/supplier-evaluation', authMiddleware, supplierEvaluation)
 
 export default router;

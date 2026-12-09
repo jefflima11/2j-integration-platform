@@ -1,0 +1,11 @@
+{
+    "sequences": [
+        "SEQ_LOG_ALTAS_ATENDIME",
+        "SEQ_CHECK_LIST",
+        "SEQ_LOG_LEITO",
+        "SEQ_IMPORT_FORNECEDOR",
+        "SEQ_IMPORT_CON_PAG",
+        "SEQ_LOG_SOLIC_LIMPEZA",
+        "SEQ_IMPORT_SETOR"
+    ]
+}
