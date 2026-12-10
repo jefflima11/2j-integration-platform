@@ -1,5 +1,5 @@
 import oracledb from 'oracledb'
-import fs from 'node:fs/promises';
+// import fs from 'node:fs/promises';
 import * as dbConnection from '../database/connection.js';
 import * as suppliersQueries from '../queries/supplierEvaluationQueries.js'
 
@@ -88,9 +88,11 @@ export async function verifyObjects() {
 export async function insertEvaluation(form) {
     const con = await dbConnection.getConnection();
 
-    let quest = form.quest.map(item => item.idQuestao);
-
+    const {rows: cdNextVal} = await con.execute(suppliersQueries.nextValAvaliaFornec);
+    
     let binds = {
+        nextVal: cdNextVal[0][0],
+        cdForn: parseInt(form.cdForn),
         dtIni: form.dtIni,
         dtFim: form.dtFim,
         tp_nf: form.tpNf,
@@ -98,20 +100,70 @@ export async function insertEvaluation(form) {
         crit: form.crit,
         conc: form.conc,
         obs: form.obs,
-        user: form.user
+        usu: form.user,
+        msgRetorno: {
+            dir: oracledb.BIND_OUT,
+            type: oracledb.STRING,
+            maxSize: 4000
+        },
+        codeErr: {
+            dir: oracledb.BIND_OUT,
+            type: oracledb.NUMBER
+        }
     };
 
+    let result;
     try {
-        const r = await con.execute(
+        result = await con.execute(
             suppliersQueries.insertSupplierEvaluation,
             binds
         );
-
         await con.commit();
     } catch (error) {
-        return error.message
+        await con.rollback()
+        return {
+            error,
+            message: error.message
+        }
+    } finally {
+        if(con) {
+            await con.close();
+        }
     }
 
+    
+    if(result.outBinds.codeErr != 201) {
+        throw new Error(result.outBinds.msgRetorno)
+    }
+    
+    return {
+        msgRetorno: result.outBinds.msgRetorno,
+        nextVal: binds.nextVal
+    }
+};
 
-    return binds
+export async function insertQuestionnaire(quest) {
+    const con = await dbConnection.getConnection();
+
+    try {
+        const result = await con.execute(
+            suppliersQueries.insertQuestionnaire
+        );
+
+        await con.commit()
+
+        return quest;
+    } catch (error) {
+        await con.rollback()
+        return {
+            error,
+            message: error.message
+        };
+    } finally {
+        if (con) {
+            await con.close();
+        };
+    };
+
+
 }

@@ -32,65 +32,65 @@ export async function allSuppliers(req, res) {
 
 export async function newEvaluation(req, res) {
     try {
-        const id = req.params;
         let form = { 
+            cdForn: req.params.id,
             dtAval: req.body.data_avaliacao, 
             dtIni: req.body.data_inicio_avaliacao, 
             dtFim: req.body.data_final_avaliacao, 
             tpNf: req.body.tipo_nf,
             categ: req.body.categoria,
             crit: req.body.criticidade,
-            quest: req.body.questoes,
             obs: req.body.observacao,
             conc: req.body.conclusao,
             user: req.user.user
         };
-        const { dtAval, dtIni, dtFim, tpNf, categ, crit, quest, obs, conc } = form
-        
+
+        let quest = req.body.questoes;
+
         // verifica se o id do fornecedor foi informado
-        if(!id) {
+        if(!form.cdForn) {
             throw new Error('Id do fornecedor nao informado')
         };
-
+        
         // verifica se os campos de data foram informados
-        if(!dtAval && !dtIni && !dtFim) {
+        if(!form.dtAval && !form.dtIni && !form.dtFim) {
             throw new Error('Data/período da avaliação não informada.')
-        } else if (!dtAval) {
-            if (!dtIni) {
+        } else if (!form.dtAval) {
+            if (!form.dtIni) {
                 throw new Error('Data de inicio não informada.')
-            } else if (!dtFim) {
+            } else if (!form.dtFim) {
                 throw new Error('Data de final não informada.')
             }
         }
-
+        
         // valida se apenas um tipo de data foi informado
-        if (dtAval && (dtIni || dtFim)) {
+        if (form.dtAval && (form.dtIni || form.dtFim)) {
             throw new Error('Informe apenas um tipo de data.')
         }
-
+        
         // converte a data de "string" para "date"
-        let dataAval;
-        if(dtAval) {
-            dataAval = new Date(dtAval);
+        if (form.dtAval) {
+            form.dtIni = new Date(form.dtAval);
+            form.dtFim = new Date(form.dtAval);
+            delete form.dtAval;
         } else {
-            dataAval = {
-                ini: new Date(dtIni),
-                fim: new Date(dtFim)
-            };
-        };
+            form.dtIni = new Date(form.dtIni);
+            form.dtFim = new Date(form.dtFim);
+            delete form.dtAval;
+        }
         
         // valida se o tipo de nf foi informado
-        if(!tpNf) {
+        if(!form.tpNf) {
             throw new Error('Tipo da NF, não informada.');
         };
 
         // valida se "categoria" foi informada
-        if(!categ) {
+        if(!form.categ) {
             throw new Error('Categoria não informada.');
         };
 
         // valida se "criticidade" foi informada
-        if(!crit) {
+        if(!form.crit) {
             throw new Error('Criticidade não informada.');
         };
 
@@ -99,15 +99,19 @@ export async function newEvaluation(req, res) {
             throw new Error('Questões não informadas.');
         };
 
-        // valida conclusão do formulario
-        // if(conc === 'n') {
-        //     form.conc = 'N'
-        // }
+        const resultInsertEvaluation = await supplierModel.insertEvaluation(form);
+        console.log(resultInsertEvaluation);
 
-        const r = await supplierModel.insertEvaluation(form);
+        // const resultInsertQuestionnaire = await supplierModel.insertQuestionnaire(quest);
+        // console.log(resultInsertQuestionnaire);
+
+        let r = {
+            resultInsertEvaluation,
+            // resultInsertQuestionnaire
+        }
 
         res.status(200).json(r)
     } catch (error) {
-        res.status(500).json(error.message)
+        res.status(500).json(error.message);
     }
 }

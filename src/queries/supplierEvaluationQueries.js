@@ -19,32 +19,40 @@ export const verifyObjects = `
         object_type
 `;
 
+export const nextValAvaliaFornec = `
+    select twojsystem.seq_avalia_fornec.nextval from dual
+`;
+
 export const insertSupplierEvaluation = `
-    insert into twojsystem.avalia_fornec (
+    begin
+        twojsystem.sp_insert_avalia_fornec(
+            pCdNextVal => :nextVal,
+            pcdfornecedor => :cdForn,
+            pdtini => :dtIni,
+            pdtfim => :dtFim,
+            ptpnf => :tp_nf,
+            pcdcateg => :categ,
+            pcdcrit => :crit,
+            psnconc => :conc,
+            pdsobs => :obs,
+            pcdusu => :usu,
+            pmsgretorno => :msgRetorno,
+            pcodeerr => :codeErr
+        );
+    end;
+`;
+
+export const insertQuestionnaire = `
+    insert into twojsystem.quest_avalia(
+        cd_quest_avalia,
         cd_avalia_fornec,
-        dt_ini_ava,
-        dt_fim_ava,
-        tp_nf,
-        cd_categoria,
-        cd_criticidade,
-        sn_conclusao,
-        ds_observacao,
-        cd_usuario_registro,
-        dt_registro,
-        cd_usuario_atualiza,
-        dt_atualiza_registro
+        cd_questao,
+        nr_resposta_avalia
     ) values (
-        twojsystem.seq_avalia_fornec.nextval,
-        :dtIni,
-        :dtFim,
-        :tp_nf,
-        :categ,
-        :crit,
-        :conc,
-        :obs,
-        :user,
-        sysdate,
-        null,
-        null
+        twojsystem.seq_quest_avalia.nextval,
+        55,
+        1,
+        5
     )
 `;
+
