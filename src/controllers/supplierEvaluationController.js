@@ -100,9 +100,9 @@ export async function newEvaluation(req, res) {
         };
 
         // valida conclusão do formulario
-        if(conc === 'n') {
-            form.conc = 'NAO'
-        }
+        // if(conc === 'n') {
+        //     form.conc = 'N'
+        // }
 
         const r = await supplierModel.insertEvaluation(form);
 

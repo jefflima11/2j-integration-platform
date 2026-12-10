@@ -87,7 +87,31 @@ export async function verifyObjects() {
 
 export async function insertEvaluation(form) {
     const con = await dbConnection.getConnection();
+
     let quest = form.quest.map(item => item.idQuestao);
 
-    return quest
+    let binds = {
+        dtIni: form.dtIni,
+        dtFim: form.dtFim,
+        tp_nf: form.tpNf,
+        categ: form.categ,
+        crit: form.crit,
+        conc: form.conc,
+        obs: form.obs,
+        user: form.user
+    };
+
+    try {
+        const r = await con.execute(
+            suppliersQueries.insertSupplierEvaluation,
+            binds
+        );
+
+        await con.commit();
+    } catch (error) {
+        return error.message
+    }
+
+
+    return binds
 }
