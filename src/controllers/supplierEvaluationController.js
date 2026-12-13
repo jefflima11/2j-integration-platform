@@ -45,7 +45,9 @@ export async function newEvaluation(req, res) {
             user: req.user.user
         };
 
-        let quest = req.body.questoes;
+        let quest = {
+            questoes: req.body.questoes
+        };
 
         // verifica se o id do fornecedor foi informado
         if(!form.cdForn) {
@@ -100,14 +102,13 @@ export async function newEvaluation(req, res) {
         };
 
         const resultInsertEvaluation = await supplierModel.insertEvaluation(form);
-        console.log(resultInsertEvaluation);
+        quest.nextVal =  resultInsertEvaluation.nextVal
 
-        // const resultInsertQuestionnaire = await supplierModel.insertQuestionnaire(quest);
-        // console.log(resultInsertQuestionnaire);
-
+        const resultInsertQuestionnaire = await supplierModel.insertQuestionnaire(quest);
+    
         let r = {
-            resultInsertEvaluation,
-            // resultInsertQuestionnaire
+            resultInsertEvaluation: resultInsertEvaluation.msgRetorno,
+            resultInsertQuestionnaire
         }
 
         res.status(200).json(r)

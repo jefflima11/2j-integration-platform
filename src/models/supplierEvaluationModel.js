@@ -144,15 +144,27 @@ export async function insertEvaluation(form) {
 
 export async function insertQuestionnaire(quest) {
     const con = await dbConnection.getConnection();
+    console.log(quest.questoes[0].idQuestao)
 
     try {
-        const result = await con.execute(
-            suppliersQueries.insertQuestionnaire
-        );
 
+        let contador = 0;
+        for ( const item of quest.questoes) {
+            await con.execute(
+                suppliersQueries.insertQuestionnaire,
+                { 
+                    nextVal: quest.nextVal,
+                    questoes: quest.questoes[contador].idQuestao,
+                    resposta: quest.questoes[contador].resposta
+                },
+                { autoCommit: false }
+            );
+            contador ++
+            console.log(contador)
+        }
         await con.commit()
 
-        return quest;
+        return { msgRetorno: 'Questoes inseridas'};
     } catch (error) {
         await con.rollback()
         return {

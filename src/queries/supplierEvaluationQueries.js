@@ -50,9 +50,9 @@ export const insertQuestionnaire = `
         nr_resposta_avalia
     ) values (
         twojsystem.seq_quest_avalia.nextval,
-        55,
-        1,
-        5
+        :nextVal,
+        :questoes,
+        :resposta
     )
 `;
 
