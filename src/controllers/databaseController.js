@@ -12,6 +12,10 @@ export async function setDatabase(req, res) {
         secretKeyDB
     } = req.body;
 
+    if(!userDB || !passwordDB || !connectDB || !dirDB || !secretKeyDB) {
+        throw new Error ("Erro no apontamento do banco, por favor revisar o dados informados.")
+    }
+
     try {
         const config = {
             userDB,
@@ -34,11 +38,8 @@ export async function setDatabase(req, res) {
         res.status(201).json({
             message: 'Banco configurado e pool criado com sucesso'
         });
-    } catch (err) {
-        res.status(500).json({
-            message: 'Erro ao configurar banco de dados',
-            err
-        });
+    } catch (error) {
+        res.status(500).json();
     }
 };
 

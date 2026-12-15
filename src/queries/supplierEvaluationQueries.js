@@ -87,3 +87,14 @@ export const insertQuestionnaire = `
     )
 `;
 
+export const updateEvaluation = `
+    update twojsystem.avalia_fornec
+    set sn_conclusao = :conc,
+        dt_atualiza_registro = sysdate,
+        cd_usuario_atualiza = :usu
+    where cd_avalia_fornec = :forn
+`;
+
+export const allCategories = `
+    select * from twojsystem.categoria
+`;

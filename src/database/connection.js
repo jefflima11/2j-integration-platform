@@ -19,9 +19,8 @@ export async function createPool(config) {
         });
         return pool;
     } catch (err) {
-        console.log(err)
+        return err
     }
-    console.log('tgst')
 
 }
 

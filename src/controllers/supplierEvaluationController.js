@@ -142,4 +142,60 @@ export async function newEvaluation(req, res) {
     } catch (error) {
         res.status(500).json(error.message);
     }
-}
+};
+
+export async function updateEvaluation(req, res) {
+    let cdAvaliaFornec = req.params.id;
+    let usu = req.user.user;
+    let conc = req.body.conclusao;
+    let quest = req.body.questions;
+
+    let full = {
+        cdAF: cdAvaliaFornec,
+        usu,
+        conc,
+        quest
+    }
+
+    try {
+        const r = await supplierModel.updateEvaluation(full);
+
+        res.status(r.code).json(r.message)
+    } catch (error) {
+        res.status(500).json(
+            error.messsage
+        )
+    }
+};
+
+export async function allCategories(req, res) {
+    try {
+        const r = await supplierModel.returnAllCategories();
+
+        res.status(r.code).json(r.message)
+    } catch (error) {
+        res.status(500).json(error)
+    }
+};
+
+export async function rGeneral(req, res) {
+
+    const full = {
+        dtIni: req.body.data_inicial,
+        dtFim: req.body.data_final,
+        tpNf: req.body.tipo_nf,
+        cat: req.body.categoria,
+        set: req.body.setor,
+        forn: req.body.fornecedor,
+        clas: req.body.classificacao,
+        incDet: req.body.inclui_detalhe
+    }
+
+    try {
+        const result = await supplierModel.reportGeneral(full);
+
+        res.status(result.code).json(result.message)
+    } catch (error) {
+        res.status(500).json(error)
+    };
+};

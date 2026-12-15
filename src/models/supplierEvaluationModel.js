@@ -233,3 +233,81 @@ export async function insertQuestionnaire(quest) {
 
 
 }
+
+export async function updateEvaluation(full) {
+    const con = await dbConnection.getConnection();
+
+    const binds = {
+        forn: parseInt(full.cdAF),
+        conc: full.conc,
+        usu: full.usu
+    }
+    console.log(binds)
+
+    try {
+        const r = await con.execute(
+            suppliersQueries.updateEvaluation,
+            binds,
+            { autoCommit: true }
+        );
+
+        console.log(r.message)
+        return {
+            code: 200,
+            message: "Atualização realizada."
+        }
+
+    } catch (error) {
+        console.log(error)
+        return {
+            code: error.code,
+            message: error.message
+        }
+    } finally {
+        if(con) {
+            await con.close();
+        }
+    }
+};
+
+export async function returnAllCategories() {
+    const con = await dbConnection.getConnection();
+
+    try {
+        const { rows: result } = await con.execute(
+            suppliersQueries.allCategories,
+            {},
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        return {
+            code: 200,
+            message: result
+        }
+    } catch(error) {
+        throw new Error(error)
+    } finally {
+        if(con) {
+            await con.close()
+        };
+    };
+};
+
+export async function reportGeneral(full){
+    const con = await dbConnection.getConnection();
+
+    const binds = full
+
+    try {
+        const result = await con.execute(
+            suppliersQueries.reportGeneral,
+            binds,
+            { outFomat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        
+
+    } catch (error) {
+
+    }
+}
