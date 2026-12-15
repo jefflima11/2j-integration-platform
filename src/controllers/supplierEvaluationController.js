@@ -16,6 +16,33 @@ export async function allSuppliers(req, res) {
     }
 };
 
+export async function allQuestions(req, res) {
+    try {
+
+        const r = await supplierModel.returnAllQuestions();
+
+        res.status(r.code).json(
+            r.message,
+            r.location
+        );
+    } catch (error) {
+        res.status(500).json(error.message);
+    }
+}
+
+export async function allSuppliersEvaluations(req, res) {
+    try {
+        const r = await supplierModel.returnAllSuppliersEvaluations();
+
+        res.status(200).json(
+            r.message,
+            r.location
+        )
+    } catch (error) {
+        res.status(500).json(error.message)
+    }
+}
+
 // export async function sync(req, res) {
 //     try {
 //         // const r = await supplierModel.verifyObjects();

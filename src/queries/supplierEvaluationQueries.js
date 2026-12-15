@@ -2,6 +2,37 @@ export const allSuppliers = `
     select * from twojsystem.vw_fornecedor
 `;
 
+export const allQuestions = `
+    select
+        cd_questao,
+        ds_questao,
+        sn_ativa
+    from
+        twojsystem.questao
+    where
+        sn_ativa = 'S'
+`;
+
+export const allSuppliersEvaluations = `
+    select 
+        cd_avalia_fornec id_avaliacao,
+        dt_ini_ava,
+        dt_fim_ava,
+        decode(tp_nf, 'P', 'PRODUTO', 'S', 'SERVICO', tp_nf) tipo_nf,
+        ds_categoria categoria,
+        decode(cd_criticidade, 1, 'CRITICO', 2, 'NAO CRITICO') criticidade,
+        decode(sn_conclusao, 'S', 'SIM', 'N', 'NAO', sn_conclusao) conclusao,
+        af.ds_observacao observacao,
+        f.cd_fornecedor id_fornecedor,
+        f.nm_fornecedor nome_fornecedor
+    from
+        twojsystem.avalia_fornec af
+        inner join twojsystem.categoria c
+            on af.cd_categoria = c.cd_categoria
+        inner join dbamv.fornecedor f
+            on af.cd_fornecedor = f.cd_fornecedor
+`;
+
 export const verifyObjects = `
     select
         owner,

@@ -27,6 +27,60 @@ export async function returnAllSuppliers() {
     };
 };
 
+export async function returnAllQuestions() {
+    const con = await dbConnection.getConnection();
+
+    try {
+        const { rows: result} = await con.execute(
+            suppliersQueries.allQuestions,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        return {
+            code: 200,
+            message: result
+        }
+    } catch(error) {
+        await con.rollback();
+        return {
+            error,
+            message: error.message
+        };
+    } finally {
+        if(con) {
+            await con.close();
+        }
+    }
+}
+
+export async function returnAllSuppliersEvaluations() {
+    const con = await dbConnection.getConnection();
+
+    try {
+        const { rows: result } = await con.execute(
+            suppliersQueries.allSuppliersEvaluations,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        return {
+            code: 200,
+            message: result
+        }
+    } catch (error) {
+        await con.rollback();
+        return {
+            error,
+            message: error.message
+        }; 
+    } finally {
+        if(con) {
+            await con.close
+        }
+    }
+}
+
 export async function verifyObjects() {
     const con = await dbConnection.getConnection();
 
