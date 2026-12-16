@@ -98,3 +98,58 @@ export const updateEvaluation = `
 export const allCategories = `
     select * from twojsystem.categoria
 `;
+
+export const reportGeneral = `
+    select  cd_avalia_fornec,
+        dt_ini_ava,
+        dt_fim_ava,
+        decode(tp_nf, 'P', 'PRODUTO', 'S', 'SERVICO', tp_nf) tp_nf,
+        c.ds_categoria,
+        decode(cd_criticidade, 1, 'CRITICO', 2, 'NAO CRITICO') criticidade,
+        decode(sn_conclusao, 'S', 'SIM', 'N', 'NAO') sn_conclusao,
+        f.nm_fornecedor,
+        s.nm_setor
+        
+    from    twojsystem.avalia_fornec af
+            inner join twojsystem.categoria c
+                on af.cd_categoria = c.cd_categoria
+            inner join dbamv.fornecedor f
+                on af.cd_fornecedor = f.cd_fornecedor
+            inner join dbamv.setor s
+                on f.cd_setor = s.cd_setor
+    where   af.dt_ini_ava >= to_date('010126','ddmmyy')
+    and   af.dt_fim_ava <= to_date('311226','ddmmyy')
+    and   af.tp_nf in ('P','S')
+    and   af.cd_categoria in (2)
+`;
+
+export const allCompanies = `
+    select  cd_multi_empresa,
+            ds_multi_empresa
+    from    dbamv.multi_empresas
+    where   sn_ativo = 'S'
+    order by 1
+`;
+
+export const allSectors = `
+    select  *
+    from    dbamv.setor s
+    where   s.sn_ativo = 'S'
+    and   s.cd_multi_empresa in (1)
+    and   s.nm_setor not like '%INATIVO%'
+`;
+
+export const allAccountsPayable = `
+    select  cd_con_pag,
+            cp.nr_documento,
+            cp.dt_lancamento,
+            f.nm_fornecedor,
+            s.nm_setor
+    from    dbamv.con_pag cp
+            inner join dbamv.fornecedor f
+            on cp.cd_fornecedor = f.cd_fornecedor
+            inner join dbamv.setor s
+            on f.cd_setor = s.cd_setor
+    where   cp.dt_lancamento >= to_date('010126','ddmmyy')
+        and cp.dt_lancamento <= to_date('020126','ddmmyy')
+`;

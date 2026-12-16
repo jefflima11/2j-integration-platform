@@ -180,22 +180,61 @@ export async function allCategories(req, res) {
 
 export async function rGeneral(req, res) {
 
-    const full = {
-        dtIni: req.body.data_inicial,
-        dtFim: req.body.data_final,
-        tpNf: req.body.tipo_nf,
-        cat: req.body.categoria,
-        set: req.body.setor,
-        forn: req.body.fornecedor,
-        clas: req.body.classificacao,
-        incDet: req.body.inclui_detalhe
+    res.status(200).json('Rota em desenolvimento...')
+
+    // const full = {
+    //     dtIni: req.body.data_inicial,
+    //     dtFim: req.body.data_final,
+    //     tpNf: req.body.tipo_nf,
+    //     cat: req.body.categoria,
+    //     set: req.body.setor,
+    //     forn: req.body.fornecedor,
+    //     clas: req.body.classificacao,
+    //     incDet: req.body.inclui_detalhe
+    // }
+
+    // try {
+    //     const result = await supplierModel.reportGeneral(full);
+
+    //     res.status(result.code).json(result.message)
+    // } catch (error) {
+    //     res.status(500).json(error)
+    // };
+};
+
+export async function allCompanies(req, res) {
+    try {
+        const result = await supplierModel.returnAllCompanies();
+        console.log('ok')
+        res.status(result.code).json(result.message);
+    } catch (error) {
+        res.status(500).json(error)
+    }
+};
+
+export async function allSectors(req, res) {
+    try {
+        const result = await supplierModel.returnAllSectors();
+
+        res.status(result.code).json(result.message);
+    } catch (error) {
+        res.status(500).json(error)
+    }
+};
+
+export async function allAccountsPayable(req, res) {
+    let full = {
+        cdSet: req.body.cd_setor,
+        cdForn: req.body.cd_forn,
+        cdConPag: req.body.cd_conpag
     }
 
+
     try {
-        const result = await supplierModel.reportGeneral(full);
+        const result = await supplierModel.returnAllAccountsPayable(full);
 
         res.status(result.code).json(result.message)
     } catch (error) {
         res.status(500).json(error)
-    };
-};
+    }
+}

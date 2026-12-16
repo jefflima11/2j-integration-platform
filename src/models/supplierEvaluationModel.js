@@ -298,16 +298,104 @@ export async function reportGeneral(full){
 
     const binds = full
 
+    console.log(binds);
+
+    return
+
     try {
-        const result = await con.execute(
+        const { rows: result } = await con.execute(
             suppliersQueries.reportGeneral,
             binds,
             { outFomat: oracledb.OUT_FORMAT_OBJECT }
         );
 
-        
-
+        return {
+            code: 200,
+            message:  result
+        }
     } catch (error) {
-
+        return error
     }
-}
+};
+
+export async function returnAllCompanies(){
+    const con = await dbConnection.getConnection();
+
+    try {
+        const { rows: result } = await con.execute(
+            suppliersQueries.allCompanies,
+            {},
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        console.log(result)
+
+        return {
+            code: 200,
+            message: result
+        }
+    } catch (error) {
+        return error;
+    } finally {
+        if(con) {
+            await con.close()
+        }
+    }
+};
+
+export async function returnAllSectors() {
+    const con = await dbConnection.getConnection();
+
+    try {
+        const { rows: result } = await con.execute(
+            suppliersQueries.allSectors,
+            {},
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        )
+
+        return {
+            code: 200,
+            message: result
+        }
+    } catch (error) {
+        return error
+    }
+};
+
+export async function returnAllAccountsPayable(full) {
+    const con = await dbConnection.getConnection();
+
+
+    console.log(full)
+
+    let binds = {
+        cdSet: 5
+    };
+
+    if (binds.cdSet != null) {
+        console.log(suppliersQueries.allAccountsPayable + '     and s.cd_setor = 5');
+    } else {
+        console.log(suppliersQueries.allAccountsPayable)
+    }
+
+
+    try {
+        const { rows: result} = await con.execute(
+            suppliersQueries.allAccountsPayable,
+            {},
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        // console.log(result)
+        return {
+            code: 200,
+            message: result
+        }
+    } catch (error) {
+        return error;
+    } finally {
+        if(con) {
+            await con.close()
+        }
+    }
+};
