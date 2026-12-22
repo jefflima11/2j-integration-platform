@@ -1,125 +1,22 @@
 export const verifyImpBra = `
-    with de_para as (
-    select
-        cd_tiss,
-        dt_vigencia,
-        vl_total
-    from
-        dbahums.de_para_hums
-    ),
-
-    brasindice as (
-    select
-        vp.cd_tab_fat,
-        pf.ds_pro_fat,
-        vp.cd_pro_fat cd_pro_fat_valor,
-        ip.cd_pro_fat cd_pro_fat_brasindice,
-        cd_tuss,
-        cd_tiss
-    from
-        dbamv.imp_bra ip
-        left join dbamv.val_pro vp
-        on ip.cd_pro_fat = vp.cd_pro_fat
-            and ip.cd_tab_fat = vp.cd_tab_fat
-        inner join dbamv.pro_fat pf
-        on vp.cd_pro_fat = pf.cd_pro_fat
-    where
-        vp.cd_tab_fat = 1
-        and (ip.cd_tuss is null or ip.cd_tiss is null)
-    group by
-        vp.cd_tab_fat,
-        vp.cd_pro_fat,
-        cd_tuss,
-        cd_tiss,
-        ip.cd_pro_fat,
-        pf.ds_pro_fat
-    )
-
-    select
-    dp.cd_tiss,
-    dp.dt_vigencia,
-    b.cd_tab_fat,
-    b.cd_pro_fat_valor,
-    ds_pro_fat
-    from
-    de_para dp
-    full outer join brasindice b
-        on dp.cd_tiss = b.cd_tuss
-    where
-    dp.cd_tiss is null
+    select * from vw_verificia_imp_bra
 `;
 
 export const verifyImpSimpro = `
-    with de_para as (
-    select
-        cd_tuss,
-        dt_vigencia,
-        vl_total
-    from
-        dbahums.de_para_hums
-    ),
-
-    simpro as (
-    select
-      vp.cd_tab_fat,
-      pf.ds_pro_fat,
-      vp.cd_pro_fat cd_pro_fat_valor,
-      i.cd_pro_fat cd_pro_fat_simpro,
-      cd_tuss,
-      cd_simpro
-    from
-        dbamv.imp_simpro i
-        left join val_pro vp
-          on i.cd_pro_fat = vp.cd_pro_fat
-            and i.cd_tab_fat = vp.cd_tab_fat
-        inner join dbamv.pro_fat pf
-          on vp.cd_pro_fat = pf.cd_pro_fat
-    where
-        vp.cd_tab_fat = 50
-        and (i.cd_tuss is null or i.cd_simpro is null)
-    group by
-        vp.cd_tab_fat,
-        vp.cd_pro_fat,
-        cd_tuss,
-        cd_simpro,
-        i.cd_pro_fat,
-        pf.ds_pro_fat
-    )
-
-    select
-    dp.cd_tuss,
-    dp.dt_vigencia,
-    s.cd_tab_fat,
-    s.cd_pro_fat_valor,
-    ds_pro_fat
-    from
-    de_para dp
-    full outer join simpro s
-        on dp.cd_tuss = s.cd_tuss
-    where
-    dp.cd_tuss is null
+    select * from vw_verifica_simpro
 `;
 
 export const insertImport = `
-    insert into dbahums.de_para_hums (
-        cd_tiss, 
-        dt_vigencia, 
-        vl_honorario, 
-        vl_operacional, 
-        vl_total, 
-        sn_ativo,
-        nm_usuario,
-        cd_tuss
-    ) values (
-        :tiss,
-        sysdate,
-        0,
-        0,
-        :valor,
-        'S',
-        user,
-        :tuss
-    )
+    begin
+        twojsystem.sp_insert_import(
+            tiss => :tiss,
+            tuss => :tuss,
+            honorario => 0,
+            operacional => 0,
+            total => :valor,
+            usuario => user
+        );
+    end;
 `;
 
 export const consultConfirmMed = `

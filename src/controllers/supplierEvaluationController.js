@@ -225,10 +225,9 @@ export async function allSectors(req, res) {
 export async function allAccountsPayable(req, res) {
     let full = {
         cdSet: req.body.cd_setor,
-        cdForn: req.body.cd_forn,
-        cdConPag: req.body.cd_conpag
+        cdForn: req.body.cd_fornecedor,
+        cdConPag: req.body.cd_con_pag
     }
-
 
     try {
         const result = await supplierModel.returnAllAccountsPayable(full);

@@ -1,7 +1,7 @@
 import XLSX from 'xlsx';
 import fs from 'fs';
 import path from 'path';
-import * as importCache from '../cache/importCache.js';
+import * as cache from '../cache/importCache.js';
 import * as billingModel from '../models/billingProceduresModel.js';
 import * as importServices from '../services/importServices.js'
 
@@ -23,7 +23,7 @@ export async function importFile(req, res, next) {
         const filePath = req.file.path;
 
         // Guardando informações sobre a planilha em cache para ser usada posteriormente.
-        importCache.set("planilha", {
+        cache.importCache.set("planilha", {
             fieldname: req.file.fieldname,
             originalname: path.parse(req.file.originalname).name,
             tableType

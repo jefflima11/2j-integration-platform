@@ -139,17 +139,31 @@ export const allSectors = `
     and   s.nm_setor not like '%INATIVO%'
 `;
 
-export const allAccountsPayable = `
-    select  cd_con_pag,
-            cp.nr_documento,
-            cp.dt_lancamento,
-            f.nm_fornecedor,
-            s.nm_setor
-    from    dbamv.con_pag cp
-            inner join dbamv.fornecedor f
-            on cp.cd_fornecedor = f.cd_fornecedor
-            inner join dbamv.setor s
-            on f.cd_setor = s.cd_setor
-    where   cp.dt_lancamento >= to_date('010126','ddmmyy')
-        and cp.dt_lancamento <= to_date('020126','ddmmyy')
+export let allAccountsPayable = `
+    select * from twojsystem.vw_con_pag
+    
 `;
+
+export function complementForn(cdForn) {
+    if (typeof cdForn === 'string') {
+        return `and f.cd_fornecedor in (${cdForn})`;
+    } else  {
+        return `and f.cd_fornecedor = ${cdForn}`;
+    }
+} ;
+
+export function complementSet(cdSet) {
+    if (typeof cdSet === 'string') {
+        return `and s.cd_setor in (${cdSet})`;
+    } else {
+        return `and s.cd_setor = ${cdSet}`;
+    }
+};
+
+export function complementConPag(cdConPag) {
+    if (typeof cdConPag === 'string') {
+        return `and cd_con_pag in (${cdConPag})`;
+    } else {
+        return `and cp.cd_con_pag = ${cdConPag}`;
+    }
+};

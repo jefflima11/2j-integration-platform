@@ -251,7 +251,6 @@ export async function updateEvaluation(full) {
             { autoCommit: true }
         );
 
-        console.log(r.message)
         return {
             code: 200,
             message: "Atualização realizada."
@@ -365,23 +364,25 @@ export async function returnAllSectors() {
 export async function returnAllAccountsPayable(full) {
     const con = await dbConnection.getConnection();
 
+    let sqlComplet = suppliersQueries.allAccountsPayable;
 
-    console.log(full)
-
-    let binds = {
-        cdSet: 5
+    if (full.cdSet != null) {
+        sqlComplet = '\t' + sqlComplet + '\t' + suppliersQueries.complementSet(full.cdSet) + '\n';
     };
 
-    if (binds.cdSet != null) {
-        console.log(suppliersQueries.allAccountsPayable + '     and s.cd_setor = 5');
-    } else {
-        console.log(suppliersQueries.allAccountsPayable)
+    if (full.cdForn != null) {
+        sqlComplet = '\t' + sqlComplet + '\t' + suppliersQueries.complementForn(full.cdForn) + '\n';
+    };
+
+    if (full.cdConPag != null) {
+        sqlComplet = '\t' + sqlComplet + '\t' + suppliersQueries.complementConPag(full.cdConPag) + '\n';
     }
 
+    console.log(sqlComplet)
 
     try {
         const { rows: result} = await con.execute(
-            suppliersQueries.allAccountsPayable,
+            sqlComplet,
             {},
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
