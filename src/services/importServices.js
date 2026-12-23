@@ -1,6 +1,6 @@
 import fs from 'fs';
 import ExcelJS from 'exceljs';
-import * as importCache from '../cache/importCache.js';
+import * as cache from '../cache/importCache.js';
 import * as billingModel from '../models/billingProceduresModel.js'
 
 export async function importMateriais(filePath) {
@@ -114,25 +114,15 @@ export async function importMateriais(filePath) {
 export async function importMedicamentos() {
 
     try {
-        const cache = importCache.get("planilha");
+        const path = cache.importCache.get("planilha");
 
-        let rawData
-        console.log('')
-        console.log('##################################');
-        console.log('#     Processamento iniciado     #');
-        console.log('#     Tabela de medicamentos     #')
-        console.log('##################################');
-        console.log('')
-
-        try {
-            rawData = fs.readFileSync(`temp/${cache.originalname}(dados processados).json`, 'utf-8');
-        } catch (err) {
-            throw new Error(`Erro ao tentar ler 'temp/${cache.originalname}(dados processados).json': ${err}`);
-        };
+        let rawData = fs.readFileSync(`temp/${path.originalname}(dados processados).json`, 'utf-8');
+        if (!rawData) {
+            throw new Error(`Erro ao tentar ler 'temp/${path.originalname}(dados processados).json': ${err}`);
+        }
 
         const data = JSON.parse(rawData);
-
-        console.log('# Alterando os dados brutos.');
+        
         data.forEach(item => {
             item.tiss = item["Código"];
             item.valor = item["Preço Máximo Intercâmbio Nacional"];
@@ -154,27 +144,14 @@ export async function importMedicamentos() {
             item.valor = Number(String(item.valor).replace(",", "."));
 
         });
-        console.log("");
-
-        console.log('# Filtrando valores zerados.');
         const unpriceProcedures = data.filter(item => item.valor === 0);
-        console.log('')
         
-        console.log('# Filtrando dados sem brasindice.');
         const withoutBrasindice = data.filter(item => item.brasindice === 'N/A');
-        console.log('')
 
-        console.log('# Filtrando dados validos.');
         const validValues = data.filter(item => (item.valor != 0 && item.brasindice != 'N/A'));
-        console.log('')
         
-        console.log('# Filtrando procedimentos nao registrados.');
         const unregistredProcedures = await billingModel.validProcedures(validValues);
-        console.log('')
 
-        console.log('# Inserindo em tabela de importacao.');
-        console.log("");
-        
         const dataAnalitics = ({
             "total": data.length,
             "sem preco": unpriceProcedures.length,
@@ -183,16 +160,10 @@ export async function importMedicamentos() {
             "valores validos": validValues.length,
             "procedimentos nao configurados": unregistredProcedures.length
         });
-        
-        console.log('')
-        console.log('##################################')
-        console.log('#    Processamento finalizado    #');
-        console.log('##################################')
-        console.log('');
 
         return dataAnalitics;
 
-    } catch (err) {
+    } catch (error) {
         return { processData: err };
     };
 };

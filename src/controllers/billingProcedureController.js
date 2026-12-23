@@ -48,7 +48,7 @@ export async function importFile(req, res, next) {
 
             const tempFilePath = path.join(`temp/${pathName}(dados processados).json`);
             fs.writeFileSync(tempFilePath, JSON.stringify(data, null, 2));
-
+            
             retorno = await importServices.importMedicamentos();
 
             res.status(200).send({
@@ -67,10 +67,10 @@ export async function importFile(req, res, next) {
 
             })
         }
-    } catch (err) {
+    } catch (error) {
         res.status(501).json({
             Local: "importFile()",
-            Erro: err.message
+            Erro: error
         });
     }
 }
@@ -93,10 +93,9 @@ export async function insertData(req, res) {
         }
 
 
-    } catch (err) {
+    } catch (error) {
         res.status(500).json({
-            Error: err.message,
-            Local: 'insertDataController()'
+            Error: error.message
         });
     };
 };

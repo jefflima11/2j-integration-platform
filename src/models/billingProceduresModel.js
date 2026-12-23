@@ -1,5 +1,5 @@
 import oracledb from 'oracledb';
-import * as importCache from '../cache/importCache.js';
+import * as cache from '../cache/importCache.js';
 import * as dbConnection from '../database/connection.js';
 import * as billingQueries from '../queries/billingProceduresQuerie.js';
 
@@ -40,7 +40,6 @@ export async function validProcedures(preValidValues) {
 
     try {
         // Limpa a tabela de de-para antes de inserir novos dados
-        console.log("  # Limpeza da tabela de importacao")
         await conn.execute('DELETE FROM dbahums.de_para_hums', [], { autoCommit: true });
 
         // Prepara os dados em formato de array de objetos
@@ -60,8 +59,6 @@ export async function validProcedures(preValidValues) {
         // Verifica os procedimentos de de-para com os procedimentos do imp_bra
         const procedures = await unconfiguredProcedures();
 
-        console.log("  # Retornando informacoes de procedimento");
-        console.log("    nao configurados.");
         return procedures;
 
     } catch (err) {
@@ -122,10 +119,10 @@ export async function confirmProcedures(competencia) {
 
     try {
         // recolhe informações da planilha em cache
-        const cache = importCache.get("planilha");
+        const path = cache.importCache.get("planilha");
 
         let codeTable;
-        if (cache.tableType === 'med') {
+        if (path.tableType === 'med') {
             codeTable = 1;
         } else {
             codeTable = 50;
@@ -140,14 +137,11 @@ export async function confirmProcedures(competencia) {
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
-        console.log(verifyValid)
+        if (verifyValid.length === 0) {
 
-        if (verifyValid.length > 0) {
-            return {
-                code: 409,
-                msg: 'ja existe atualizacao com a competencia atual'
-            };
+            throw new Error('ja existe atualizacao com a competencia atual')
         };
+
         let confirmProcedures;
         if (codeTable === 1) {
             confirmProcedures = await conn.execute(
@@ -165,10 +159,7 @@ export async function confirmProcedures(competencia) {
         
         
         if (confirmProcedures.length === 0) {
-            return {
-                code: 409,
-                msg: 'Não existe importação a ser confirmada.'
-            };
+            throw new Error('Sem importação a ser confirmada')
         };
         
         if (confirmProcedures.rows.length === 0) {
